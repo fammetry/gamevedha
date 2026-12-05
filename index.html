@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GameVedha – Games made by Vedhansh</title>
+<meta name="theme-color" content="#120a2a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GameVedha">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
 <meta name="description" content="GameVedha: free browser games designed by Vedhansh. Play ANO QUEST, Sheep Run and more.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap">
 <style>
@@ -48,6 +56,9 @@ h2.sec{font-size:clamp(28px,5vw,40px);margin:46px 0 16px;text-align:center}
 .about{background:linear-gradient(135deg,#2c1766,#1c1240);border-radius:26px;padding:28px;text-align:center;margin:46px 0 30px;border:3px solid #ffffff22}
 .about p{max-width:640px;margin:10px auto 0;font-size:18px;opacity:.92}
 footer{text-align:center;padding:26px 0 40px;opacity:.7;font-size:14px}
+#update{display:none;position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--y);color:#2a1a00;font:800 15px 'Baloo 2',sans-serif;padding:12px 18px;border-radius:14px;border:0;box-shadow:0 6px 20px #0008;z-index:9;cursor:pointer}#update.show{display:block}
+#install{display:none}#install.show{display:inline-block}
+.tip{font-size:14px;opacity:.7;margin-top:14px}
 @media (max-width:760px){.feature{grid-template-columns:1fr}nav a.l{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -61,7 +72,8 @@ footer{text-align:center;padding:26px 0 40px;opacity:.7;font-size:14px}
     <span class="float" style="left:12%;bottom:20px;animation-delay:2s">🐑</span><span class="float" style="right:14%;bottom:10px;animation-delay:3s">🦖</span>
     <h1>Game<span>Vedha</span></h1>
     <p>Free games you play right in your browser. Designed by Vedhansh. Fun on a computer, a tablet or a phone!</p>
-    <a class="btn" href="games/ano-quest/">▶ Play ANO QUEST</a><a class="btn alt" href="#games">See all games</a>
+    <a class="btn" href="games/ano-quest/">▶ Play ANO QUEST</a><a class="btn alt" href="#games">See all games</a><button class="btn alt" id="install" type="button">📲 Install app</button>
+    <p class="tip">On an iPad or iPhone: tap Share, then Add to Home Screen.</p>
   </header>
 
   <section class="feature" aria-label="Featured game">
@@ -89,6 +101,7 @@ footer{text-align:center;padding:26px 0 40px;opacity:.7;font-size:14px}
     <h2>Made by a game designer</h2>
     <p>GameVedha is home to games designed by Vedhansh. He comes up with the heroes, the monsters and the levels, and builds them together with his dad. Every game here is made with love and is free to play.</p>
   </section>
+  <button id="update" type="button">New version ready. Tap to update</button>
   <footer>© <span id="yr"></span> GameVedha · Made with ❤️ for players of all ages</footer>
 </div>
 
@@ -126,6 +139,19 @@ document.getElementById('grid').innerHTML=GAMES.map(g=>{const live=g.status==='l
   <div class="b"><div class="tag">${g.tag}</div><h3>${g.title}</h3><p>${g.desc}</p>
   <a class="btn ${live?'':'dis'}" ${live?`href="${g.url}"`:''}>${live?'▶ Play':'Coming soon'}</a></div></article>`}).join('');
 document.getElementById('yr').textContent=new Date().getFullYear();
+// ---- Install as an app + offline support ----
+let dip=null;const ib=document.getElementById('install');
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;ib.classList.add('show');});
+ib.onclick=async()=>{if(!dip)return;dip.prompt();try{await dip.userChoice;}catch(e){}dip=null;ib.classList.remove('show');};
+addEventListener('appinstalled',()=>ib.classList.remove('show'));
+if('serviceWorker' in navigator){addEventListener('load',async()=>{try{
+  const reg=await navigator.serviceWorker.register('sw.js');const bar=document.getElementById('update');
+  const offer=w=>{bar.classList.add('show');bar.onclick=()=>w.postMessage('SKIP_WAITING');};
+  if(reg.waiting&&navigator.serviceWorker.controller)offer(reg.waiting);
+  reg.addEventListener('updatefound',()=>{const w=reg.installing;w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)offer(w);});});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload());
+  setInterval(()=>reg.update(),3600000);
+}catch(e){}});}
 </script>
 </body>
 </html>

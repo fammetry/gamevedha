@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#14092b"><title>Spelling Bee Quest – GameVedha</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;background:#14092b;color:#fff;font-family:"Trebuchet MS",system-ui,-apple-system,Segoe UI,sans-serif;overflow:hidden;touch-action:manipulation}
+body{background:radial-gradient(1200px 700px at 50% -10%,#3a1d72 0%,#14092b 60%)}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;gap:14px;overflow:auto}
+.hidden{display:none!important}
+h1{margin:0;font-size:clamp(32px,7.5vw,54px);letter-spacing:1px;text-align:center;line-height:1.05;text-shadow:0 4px 0 #5b2fb5,0 0 30px #a78bfa88}
+.sub{opacity:.8;margin-top:-6px;text-align:center;max-width:460px}
+.card{background:#ffffff12;border:2px solid #ffffff22;border-radius:20px;padding:16px;width:min(94vw,480px);display:flex;flex-direction:column;gap:12px}
+.lbl{font-size:13px;letter-spacing:1.5px;opacity:.7;text-transform:uppercase}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{flex:1;min-width:64px;padding:11px 10px;border-radius:14px;border:2px solid #ffffff30;background:#ffffff0d;color:#fff;font:inherit;font-size:16px;font-weight:700;text-align:center;cursor:pointer}
+.chip.on{background:linear-gradient(#8b5cf6,#6d3fe0);border-color:#c4b5fd;box-shadow:0 0 18px #8b5cf655}
+.btn{padding:14px 22px;border-radius:16px;border:0;font:inherit;font-size:19px;font-weight:800;color:#fff;cursor:pointer;background:linear-gradient(#34d399,#059669);box-shadow:0 5px 0 #047857}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #047857}
+.btn.sec{background:linear-gradient(#475569,#334155);box-shadow:0 4px 0 #1e293b;font-size:16px;padding:10px 14px}
+.btn.sec:active{box-shadow:0 1px 0 #1e293b}
+a.back{color:#c4b5fd;text-decoration:none;font-weight:700}
+.ov{position:absolute;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:5;padding:14px}
+.dlg{background:linear-gradient(#2a1458,#1a0b3a);border:3px solid #a78bfa;border-radius:24px;padding:22px;text-align:center;display:flex;flex-direction:column;gap:12px;min-width:260px;max-width:min(94vw,440px);max-height:92vh;overflow:auto;box-shadow:0 0 60px #8b5cf666;animation:pop .25s ease}
+.dlg h2{margin:0;font-size:30px}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.shake{animation:shake .3s}
+
+#game{justify-content:flex-start;padding-top:max(12px,env(safe-area-inset-top))}
+.bar{width:min(94vw,520px);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.prog{font-weight:800;font-size:18px}
+.bee{font-size:64px;line-height:1;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(4deg)}}
+#clue{background:#ffffff14;border:2px solid #ffffff22;border-radius:16px;padding:12px 16px;width:min(94vw,520px);text-align:center;font-size:18px;min-height:56px;display:flex;align-items:center;justify-content:center}
+#slots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;width:min(94vw,520px);min-height:60px}
+.slot{width:clamp(30px,8.4vw,48px);height:clamp(40px,10vw,56px);border-radius:10px;background:#ffffff14;border:2px dashed #ffffff44;display:flex;align-items:center;justify-content:center;font-size:clamp(22px,5.6vw,32px);font-weight:800;text-transform:uppercase}
+.slot.f{background:linear-gradient(#fde68a,#fbbf24);color:#3b2a00;border:2px solid #fff6;cursor:pointer}
+.slot.ok{background:linear-gradient(#6ee7b7,#10b981);color:#053}
+.slot.bad{background:linear-gradient(#fca5a5,#ef4444);color:#400}
+#tiles{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:min(94vw,520px)}
+.tile{width:clamp(40px,11vw,58px);height:clamp(46px,12vw,64px);border-radius:12px;border:0;background:linear-gradient(#c4b5fd,#8b5cf6);box-shadow:0 4px 0 #5b2fb5;color:#fff;font:inherit;font-size:clamp(22px,6vw,32px);font-weight:800;text-transform:uppercase;cursor:pointer}
+.tile:active{transform:translateY(3px);box-shadow:0 1px 0 #5b2fb5}
+.tile.used{opacity:.2;pointer-events:none}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+</style></head><body>
+
+<div id="menu" class="screen">
+  <div class="bee">🐝</div><h1>Spelling Bee<br>Quest</h1>
+  <div class="sub">Listen to the word, read the clue, then build it from the letter tiles.</div>
+  <div class="card"><div class="lbl">Choose a level</div>
+    <div class="chips" id="lv"><div class="chip" data-v="easy">🌼 Easy</div><div class="chip on" data-v="y4">🌟 Year 4</div><div class="chip" data-v="hard">🏆 11+ Challenge</div></div>
+    <div class="lbl">Tile help</div>
+    <div class="chips" id="dc"><div class="chip on" data-v="0">Just the letters</div><div class="chip" data-v="3">+ 3 tricky extras</div></div>
+  </div>
+  <button class="btn" id="go">▶ Start</button><div id="best" class="sub"></div>
+  <a class="back" href="../../">← Back to GameVedha</a>
+</div>
+<div id="game" class="screen hidden">
+  <div class="bar"><button class="btn sec" id="quit">✕</button><div class="prog" id="prog"></div><div class="prog" id="sc"></div></div>
+  <div class="bee" style="font-size:44px">🐝</div>
+  <div class="row"><button class="btn sec" id="hear">🔊 Hear word</button><button class="btn sec" id="hint">💡 Hint</button></div>
+  <div id="clue"></div>
+  <div id="slots"></div>
+  <div id="tiles"></div>
+  <div class="row"><button class="btn sec" id="back">⌫ Delete</button><button class="btn sec" id="clear">Clear</button></div>
+</div>
+<div id="over" class="ov hidden"><div class="dlg"><h2 id="oT"></h2><div id="oS" style="font-size:22px;font-weight:800"></div><div id="oM" style="opacity:.9;font-size:15px"></div><button class="btn" id="again">Play again</button><button class="btn sec" id="oMenu">Menu</button></div></div>
+
+<script>
+'use strict';
+
+const $=id=>document.getElementById(id);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
+let AC=null,sndOn=true;
+function beep(f,d,type,v,delay,f2){if(!sndOn)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+  const t=AC.currentTime+(delay||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(v||.2,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02);}catch(e){}}
+const sGood=()=>{beep(660,.12,'triangle',.25);beep(880,.18,'triangle',.25,.1);};
+const sBad=()=>beep(220,.25,'sawtooth',.18,0,110);
+const sWin=()=>[523,659,784,1047].forEach((f,i)=>beep(f,.3,'triangle',.25,i*.13));
+function load(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v);}catch(e){return d;}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function chips(id,cb,multi){const el=$(id);el.addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;if(multi){c.classList.toggle('on');}else{[...el.children].forEach(x=>x.classList.remove('on'));c.classList.add('on');}cb(c.dataset.v,c);});}
+
+
+const WORDS={"easy": "apple|a round red or green fruit;happy|feeling joy;school|where children go to learn;friend|someone you like and trust;water|you drink it, and rivers are full of it;house|a building where a family lives;tiger|a big wild cat with stripes;music|songs and tunes;green|the colour of grass;plant|a living thing that grows in soil;river|water that flows towards the sea;cloud|a white or grey shape in the sky;smile|a happy look on your face;dream|what you see in your head while asleep;night|when it is dark outside;table|you eat your dinner at it;money|coins and notes;story|a tale with a beginning and an end;light|the opposite of dark;horse|an animal you can ride", "y4": "because|gives a reason, like 'I was late ___ I missed the bus';believe|to think something is true;library|a place to borrow books;favourite|the one you like best;different|not the same;important|matters a lot;beautiful|very pretty;enough|as much as you need;thought|what you did with your brain;through|from one side to the other;island|land with water all around;weight|how heavy something is;straight|not bent or curved;bicycle|a two-wheeled ride you pedal;calendar|shows days and months;knowledge|what you know;separate|apart from each other;strength|how strong you are;surprise|something unexpected;promise|a vow to do something;remember|to bring back to mind;special|not ordinary;strange|odd or unusual;question|something you ask;sentence|a group of words that makes sense;imagine|to picture in your mind;interest|wanting to know more;century|one hundred years;exercise|moving to keep fit;medicine|you take it when you are ill;perhaps|maybe;popular|liked by lots of people;height|how tall something is;address|where you live;busy|having lots to do;early|before the usual time;disappear|to vanish;guard|to protect;heart|it pumps blood round your body;group|a number of things together;experiment|a science test;February|the shortest month of the year", "hard": "necessary|needed, you can't do without it;embarrass|to make someone feel awkward;conscience|your inner sense of right and wrong;environment|the world around us;ancient|very, very old;reluctant|unwilling to do something;enormous|huge;sincere|honest, meant truly;vocabulary|all the words you know;reliable|can be trusted;courageous|brave;exaggerate|to make something sound bigger than it is;fascinate|to interest very much;hesitate|to pause before acting;immediate|happening right now;independent|not needing help from others;jealous|wanting what someone else has;mischievous|playfully naughty;parliament|where laws are made;queue|a line of people waiting;rhythm|the beat in music;physical|to do with the body;accommodation|a place to stay;definitely|without any doubt;determined|firmly decided;nuisance|an annoying thing or person"};
+let level='y4',decoy=0,list=[],idx=0,score=0,tries=0,cur=null,slots=[],tiles=[],missed=[],locked=false,hinted=0;
+chips('lv',v=>level=v);chips('dc',v=>decoy=+v);
+const showBest=()=>{const b=load('sp_best_'+level,0);};
+function speak(w){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(w);u.lang='en-GB';u.rate=.8;const v=speechSynthesis.getVoices().find(x=>/en-GB/i.test(x.lang));if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){}}
+function parse(s){return s.split(';').map(x=>{const [w,c]=x.split('|');return {w:w.toLowerCase(),show:w,c};});}
+function start(){
+  list=shuffle(parse(WORDS[level])).slice(0,10);idx=0;score=0;missed=[];$('over').classList.add('hidden');$('menu').classList.add('hidden');$('game').classList.remove('hidden');nextWord();
+}
+function nextWord(){
+  if(idx>=list.length)return finish();
+  cur=list[idx];tries=0;locked=false;hinted=0;slots=[];
+  let letters=cur.w.split('');
+  if(decoy){const ab='abcdefghijklmnopqrstuvwxyz',ex=[];while(ex.length<decoy){const c=ab[Math.random()*26|0];if(!letters.includes(c)||Math.random()<.2)ex.push(c);}letters=letters.concat(ex);}
+  tiles=shuffle(letters.map((c,i)=>({c,i,used:false})));
+  $('prog').textContent='Word '+(idx+1)+' / '+list.length;$('sc').textContent='🍯 '+score;
+  $('clue').textContent='💬 '+cur.c+'  ('+cur.w.length+' letters)';
+  draw();setTimeout(()=>speak(cur.w),250);
+}
+function draw(state){
+  const s=$('slots');s.innerHTML='';
+  for(let i=0;i<cur.w.length;i++){const d=document.createElement('div');d.className='slot'+(slots[i]!==undefined?' f':'')+(state?' '+state:'');d.textContent=slots[i]!==undefined?tiles[slots[i]].c:'';d.onclick=()=>{if(locked||slots[i]===undefined)return;removeAt(i);};s.appendChild(d);}
+  const t=$('tiles');t.innerHTML='';
+  tiles.forEach((tl,k)=>{const b=document.createElement('button');b.className='tile'+(tl.used?' used':'');b.textContent=tl.c;b.onclick=()=>add(k);t.appendChild(b);});
+}
+function add(k){
+  if(locked||tiles[k].used||slots.filter(x=>x!==undefined).length>=cur.w.length)return;
+  tiles[k].used=true;slots.push(k);beep(500+slots.length*40,.06,'triangle',.18);draw();
+  if(slots.length===cur.w.length)check();
+}
+function removeAt(i){tiles[slots[i]].used=false;slots.splice(i,1);draw();}
+function check(){
+  const guess=slots.map(k=>tiles[k].c).join('');locked=true;
+  if(guess===cur.w){score+=tries===0?10:tries===1?6:3;sGood();draw('ok');$('sc').textContent='🍯 '+score;idx++;setTimeout(nextWord,900);}
+  else{
+    tries++;sBad();draw('bad');$('slots').classList.add('shake');
+    setTimeout(()=>{$('slots').classList.remove('shake');
+      if(tries>=3){missed.push(cur.show);slots=[];[...cur.w].forEach(c=>{});draw();$('slots').innerHTML='';[...cur.w].forEach(c=>{const d=document.createElement('div');d.className='slot ok';d.textContent=c;$('slots').appendChild(d);});$('clue').textContent='✅ The word is "'+cur.show+'"';speak(cur.w);idx++;setTimeout(nextWord,2200);}
+      else{slots=[];tiles.forEach(t=>t.used=false);locked=false;draw();$('clue').textContent='🔁 Try again! '+(3-tries)+' '+(3-tries===1?'try':'tries')+' left. '+cur.c;}
+    },650);
+  }
+}
+$('hear').onclick=()=>speak(cur.w);
+$('back').onclick=()=>{if(!locked&&slots.length)removeAt(slots.length-1);};
+$('clear').onclick=()=>{if(locked)return;slots=[];tiles.forEach(t=>t.used=false);draw();};
+$('hint').onclick=()=>{ // place the next correct letter
+  if(locked)return;const pos=slots.length;
+  // clear wrong letters first
+  let ok=0;while(ok<slots.length&&tiles[slots[ok]].c===cur.w[ok])ok++;
+  while(slots.length>ok){tiles[slots.pop()].used=false;}
+  const want=cur.w[slots.length],k=tiles.findIndex(t=>!t.used&&t.c===want);if(k>=0){hinted++;add(k);}
+};
+function finish(){
+  const best=load('sp_best_'+level,0),nb=score>best;if(nb)save('sp_best_'+level,score);sWin();
+  $('oT').textContent=score>=90?'🏆 Spelling champion!':score>=60?'🌟 Great spelling!':'👏 Nice try!';
+  $('oS').textContent='🍯 '+score+' honey points'+(nb?' (new best!)':'');
+  $('oM').innerHTML=missed.length?'<b>Practise these:</b><br>'+missed.join(', '):'You spelled every word!';
+  $('over').classList.remove('hidden');
+}
+$('go').onclick=start;$('again').onclick=start;
+$('quit').onclick=()=>{try{speechSynthesis.cancel();}catch(e){}$('game').classList.add('hidden');$('menu').classList.remove('hidden');};
+$('oMenu').onclick=()=>{$('over').classList.add('hidden');$('quit').onclick();};
+window.__s={get cur(){return cur;},add,get tiles(){return tiles;}};
+
+</script></body></html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GameVedha – Games made by Vedhansh</title>
+<meta name="description" content="GameVedha: free browser games designed by Vedhansh. Play ANO QUEST, Sheep Run and more.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap">
+<style>
+:root{--bg:#120a2a;--bg2:#241050;--y:#ffd447;--p:#b36bff;--t:#5ff3ff;--g:#4cc46a;--ink:#fff8e6;--card:#1c1240}
+*{box-sizing:border-box}html{scroll-behavior:smooth;background:var(--bg)}
+body{margin:0;font-family:Nunito,system-ui,sans-serif;color:var(--ink);background:radial-gradient(ellipse at 50% -10%,var(--bg2),var(--bg) 700px) var(--bg) no-repeat;min-height:100vh;overflow-x:hidden}
+h1,h2,h3{font-family:'Baloo 2',Nunito,sans-serif;margin:0}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+nav{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+.logo{font:800 28px 'Baloo 2',sans-serif;letter-spacing:1px}.logo b{color:var(--y)}.logo i{color:var(--t);font-style:normal}
+nav a.l{margin-left:22px;font-weight:800;opacity:.85}nav a.l:hover{opacity:1;color:var(--y)}
+.hero{text-align:center;padding:46px 0 30px;position:relative}
+.hero h1{font-size:clamp(46px,10vw,96px);line-height:1;color:var(--y);text-shadow:0 5px 0 #0007,0 0 40px #ffd44755}
+.hero h1 span{color:var(--t)}
+.hero p{font-size:clamp(17px,3vw,24px);max-width:620px;margin:16px auto 26px;opacity:.92}
+.btn{display:inline-block;font:800 20px 'Baloo 2',sans-serif;background:linear-gradient(#ffd447,#ffb300);color:#2a1a00;padding:14px 32px;border-radius:16px;border:3px solid #fff3;box-shadow:0 6px 0 #0006;transition:.12s;margin:6px}
+.btn:hover{transform:translateY(-3px) scale(1.04)}.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #0006}
+.btn.alt{background:linear-gradient(#7a3fd0,#5a2aa8);color:#fff}
+.float{position:absolute;font-size:38px;opacity:.5;animation:fl 6s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-16px) rotate(8deg)}}
+.feature{display:grid;grid-template-columns:1.1fr 1fr;gap:26px;align-items:center;background:var(--card);border:3px solid #ffffff22;border-radius:26px;padding:22px;margin:26px 0;box-shadow:0 0 60px #b36bff22}
+.feature svg{width:100%;border-radius:18px;display:block}
+.feature h2{font-size:clamp(30px,5vw,46px);color:var(--y)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 20px}
+.chip{background:#ffffff14;border:2px solid #ffffff22;border-radius:30px;padding:5px 14px;font-weight:800;font-size:14px}
+h2.sec{font-size:clamp(28px,5vw,40px);margin:46px 0 16px;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.card{background:var(--card);border:3px solid #ffffff22;border-radius:22px;overflow:hidden;display:flex;flex-direction:column;transition:.15s;position:relative}
+.card:hover{transform:translateY(-6px);border-color:var(--y);box-shadow:0 12px 40px #0008}
+.card svg{width:100%;display:block}
+.card .b{padding:16px 18px 20px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card h3{font-size:26px}.card p{margin:0;opacity:.85;flex:1}
+.tag{font-size:13px;font-weight:800;color:var(--t);text-transform:uppercase;letter-spacing:1px}
+.badge{position:absolute;top:12px;right:12px;font:800 13px Nunito;padding:4px 12px;border-radius:20px;background:#4cc46a;color:#06240f;box-shadow:0 2px 0 #0006}
+.badge.soon{background:#ffffff33;color:#fff}
+.card .btn{font-size:18px;padding:10px 22px;margin:6px 0 0;text-align:center}
+.card .btn.dis{background:#ffffff22;color:#fffa;box-shadow:none;pointer-events:none}
+.next{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.next div{background:#ffffff0d;border:2px dashed #ffffff33;border-radius:18px;padding:18px;text-align:center}
+.next b{font:800 24px 'Baloo 2';display:block;color:var(--t)}
+.about{background:linear-gradient(135deg,#2c1766,#1c1240);border-radius:26px;padding:28px;text-align:center;margin:46px 0 30px;border:3px solid #ffffff22}
+.about p{max-width:640px;margin:10px auto 0;font-size:18px;opacity:.92}
+footer{text-align:center;padding:26px 0 40px;opacity:.7;font-size:14px}
+@media (max-width:760px){.feature{grid-template-columns:1fr}nav a.l{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav><a class="logo" href="#">Game<b>Vedha</b><i>.com</i></a><div><a class="l" href="#games">Games</a><a class="l" href="#next">Coming next</a><a class="l" href="#about">About</a></div></nav>
+
+  <header class="hero">
+    <span class="float" style="left:4%;top:30px">⚔️</span><span class="float" style="right:6%;top:60px;animation-delay:1s">🐉</span>
+    <span class="float" style="left:12%;bottom:20px;animation-delay:2s">🐑</span><span class="float" style="right:14%;bottom:10px;animation-delay:3s">🦖</span>
+    <h1>Game<span>Vedha</span></h1>
+    <p>Free games you play right in your browser. Designed by Vedhansh. Fun on a computer, a tablet or a phone!</p>
+    <a class="btn" href="games/ano-quest/">▶ Play ANO QUEST</a><a class="btn alt" href="#games">See all games</a>
+  </header>
+
+  <section class="feature" aria-label="Featured game">
+    <div id="featArt"></div>
+    <div>
+      <div class="tag">⭐ Featured game</div>
+      <h2>ANO QUEST</h2>
+      <p style="font-size:18px;margin:8px 0 0">Choose Jack or Alice, collect coins, fight monsters and save the fantasy world from the Dark Shadow King!</p>
+      <div class="chips"><span class="chip">🌍 6 worlds</span><span class="chip">🐾 Evolving pets</span><span class="chip">🧱 Build as you go</span><span class="chip">👑 Boss battle</span><span class="chip">👗 Costumes</span></div>
+      <a class="btn" href="games/ano-quest/">▶ Play now</a>
+    </div>
+  </section>
+
+  <h2 class="sec" id="games">All games</h2>
+  <div class="grid" id="grid"></div>
+
+  <h2 class="sec" id="next">Coming next</h2>
+  <div class="next">
+    <div><b>🔢 MathVedha</b>Number games that make maths feel like an adventure.</div>
+    <div><b>🔤 LangVedha</b>Learn words and letters by playing.</div>
+    <div><b>💡 Your idea?</b>More games are on the way from Vedhansh's imagination!</div>
+  </div>
+
+  <section class="about" id="about">
+    <h2>Made by a game designer</h2>
+    <p>GameVedha is home to games designed by Vedhansh. He comes up with the heroes, the monsters and the levels, and builds them together with his dad. Every game here is made with love and is free to play.</p>
+  </section>
+  <footer>© <span id="yr"></span> GameVedha · Made with ❤️ for players of all ages</footer>
+</div>
+
+<script>
+// Every game lives on gamevedha.com: ANO QUEST as a folder of this site, the others on their own subdomains.
+// ---- To add a game: add one line here. status: 'live' or 'soon'. url: where the game lives. ----
+const GAMES=[
+  {id:'ano',title:'ANO QUEST',tag:'Fantasy adventure',desc:'Platforming, fighting and pets in six magical worlds. Defeat the Dark Shadow King!',url:'games/ano-quest/',status:'live'},
+  {id:'sheep',title:'Sheep Run',tag:'Arcade runner',desc:'Dash, dodge and keep the flock safe in this fast and fluffy game.',url:'https://sheeprun.gamevedha.com',status:'live'},
+  {id:'dino',title:'Dino Evolutionary',tag:'Action',desc:'A tiny dino falls through a portal and fights its way to evolve into something mighty.',url:'https://dino.gamevedha.com',status:'live'}
+];
+const ART={
+ ano:`<svg viewBox="0 0 300 180"><defs><linearGradient id="a1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06182a"/><stop offset=".6" stop-color="#12563f"/><stop offset="1" stop-color="#f5c25a"/></linearGradient></defs>
+  <rect width="300" height="180" fill="url(#a1)"/><circle cx="238" cy="38" r="20" fill="#fff8d8"/>
+  <path d="M0 120 Q50 70 100 110 T200 100 T300 115 V180 H0Z" fill="#14503a"/><path d="M0 140 Q60 110 120 140 T300 135 V180 H0Z" fill="#0e3a2a"/>
+  <g fill="#08241a"><path d="M20 150 l14 -40 14 40Z"/><path d="M52 150 l12 -32 12 32Z"/><path d="M250 150 l14 -44 14 44Z"/></g><rect y="150" width="300" height="30" fill="#05160f"/><rect y="150" width="300" height="5" fill="#4cc46a"/>
+  <path d="M60 60 q20 -24 46 -6 q-20 4 -22 16 q-10 -8 -24 -10Z" fill="#0b0b14"/>
+  <g transform="translate(150 100)"><rect x="-8" y="26" width="6" height="24" rx="3" fill="#5a3a1a"/><rect x="2" y="26" width="6" height="24" rx="3" fill="#5a3a1a"/><rect x="-11" y="2" width="22" height="30" rx="7" fill="#2f7ed8"/><circle cx="0" cy="-8" r="12" fill="#ffd2a8"/><path d="M-12 -12 l-4 -14 10 8 2 -14 6 12 8 -14 2 14 8 -6 -4 16Z" fill="#ff8c1a"/><rect x="-12" y="-14" width="24" height="4" fill="#e63946"/><rect x="14" y="-10" width="5" height="40" rx="2" fill="#e8f4ff" transform="rotate(25 16 10)"/></g>
+  <g transform="translate(110 130) scale(.8)"><ellipse cx="0" cy="12" rx="18" ry="12" fill="#ff8c3a"/><circle cx="16" cy="2" r="10" fill="#ff8c3a"/><path d="M10 -6 l2 -12 8 10Z M18 -6 l8 -10 2 12Z" fill="#ff8c3a"/><ellipse cx="-22" cy="8" rx="14" ry="6" fill="#ff8c3a"/></g>
+  <g fill="#d62828" transform="translate(222 124)"><ellipse cx="0" cy="12" rx="16" ry="18"/><path d="M-12 0 l-8 -16 14 8Z M12 0 l8 -16 -14 8Z" fill="#8f1111"/><circle cx="-6" cy="8" r="3.5" fill="#ffe066"/><circle cx="6" cy="8" r="3.5" fill="#ffe066"/></g></svg>`,
+ sheep:`<svg viewBox="0 0 300 180"><defs><linearGradient id="s1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd4ff"/><stop offset="1" stop-color="#d6f5ff"/></linearGradient></defs>
+  <rect width="300" height="180" fill="url(#s1)"/><circle cx="50" cy="38" r="18" fill="#fff3a0"/>
+  <ellipse cx="60" cy="190" rx="170" ry="70" fill="#79c653"/><ellipse cx="250" cy="195" rx="150" ry="60" fill="#5fb040"/>
+  <g stroke="#a9744a" stroke-width="5"><path d="M180 130 v26 M205 130 v26 M230 130 v26 M175 138 h60 M175 150 h60"/></g>
+  <g transform="translate(110 118)"><g fill="#fff"><circle cx="-20" cy="6" r="16"/><circle cx="0" cy="0" r="18"/><circle cx="20" cy="6" r="16"/><circle cx="-6" cy="16" r="14"/><circle cx="10" cy="16" r="14"/></g><ellipse cx="34" cy="8" rx="11" ry="12" fill="#3b2d2d"/><circle cx="37" cy="5" r="2.5" fill="#fff"/><g stroke="#3b2d2d" stroke-width="5"><path d="M-10 28 v14 M12 28 v14"/></g></g>
+  <path d="M20 170 q10 -20 20 0" stroke="#fff6" stroke-width="3" fill="none"/></svg>`,
+ dino:`<svg viewBox="0 0 300 180"><defs><linearGradient id="d1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a0f4a"/><stop offset="1" stop-color="#ff8a4c"/></linearGradient><radialGradient id="d2"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#b36bff"/><stop offset="1" stop-color="#b36bff00"/></radialGradient></defs>
+  <rect width="300" height="180" fill="url(#d1)"/><circle cx="210" cy="60" r="46" fill="url(#d2)"/><ellipse cx="210" cy="60" rx="30" ry="40" fill="none" stroke="#fff8" stroke-width="3"/>
+  <path d="M0 150 Q70 120 140 148 T300 140 V180 H0Z" fill="#3a1d1d"/><rect y="156" width="300" height="24" fill="#241010"/>
+  <g transform="translate(90 112)"><path d="M-40 30 q-20 4 -30 -6 q22 -2 30 -16Z" fill="#4cc46a"/><ellipse cx="0" cy="20" rx="36" ry="24" fill="#4cc46a"/><path d="M-20 -2 l6 -14 6 14 6 -14 6 14 6 -14 6 14Z" fill="#ff6b3d"/><path d="M20 4 q10 -26 36 -22 q12 2 12 14 q0 8 -12 8 h-14 q-8 6 -22 8Z" fill="#4cc46a"/><circle cx="52" cy="-10" r="4" fill="#fff"/><circle cx="53" cy="-10" r="2" fill="#222"/><rect x="-14" y="38" width="10" height="16" rx="4" fill="#2d8a47"/><rect x="10" y="38" width="10" height="16" rx="4" fill="#2d8a47"/></g></svg>`
+};
+document.getElementById('featArt').innerHTML=ART.ano;
+document.getElementById('grid').innerHTML=GAMES.map(g=>{const live=g.status==='live'&&g.url;
+  return `<article class="card">${ART[g.id]||''}<span class="badge ${live?'':'soon'}">${live?'● LIVE':'COMING SOON'}</span>
+  <div class="b"><div class="tag">${g.tag}</div><h3>${g.title}</h3><p>${g.desc}</p>
+  <a class="btn ${live?'':'dis'}" ${live?`href="${g.url}"`:''}>${live?'▶ Play':'Coming soon'}</a></div></article>`}).join('');
+document.getElementById('yr').textContent=new Date().getFullYear();
+</script>
+</body>
+</html>

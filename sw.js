@@ -1,5 +1,5 @@
 // GameVedha service worker. Bump VERSION on every release so installed copies update.
-const VERSION='1.0.1';
+const VERSION='1.0.2';
 const CACHE='gamevedha-'+VERSION;
 const SHELL=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png','games/ano-quest/','games/sheeprun/'];
 self.addEventListener('install',e=>{ e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL))); });

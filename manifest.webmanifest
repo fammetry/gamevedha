@@ -1,7 +1,7 @@
 {
   "name": "GameVedha",
   "short_name": "GameVedha",
-  "description": "Free browser games designed by Vedhansh.",
+  "description": "Free browser games created by Vedhansh Vallabhaneni.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

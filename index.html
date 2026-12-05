@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GameVedha – Games made by Vedhansh</title>
+<title>GameVedha – Games by Vedhansh Vallabhaneni</title>
 <meta name="theme-color" content="#120a2a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -12,74 +12,136 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/favicon-32.png">
-<meta name="description" content="GameVedha: free browser games designed by Vedhansh. Play ANO QUEST, Sheep Run and more.">
+<meta name="description" content="GameVedha: free browser games designed by Vedhansh Vallabhaneni. Adventure, chess, maths and word games.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap">
 <style>
-:root{--bg:#120a2a;--bg2:#241050;--y:#ffd447;--p:#b36bff;--t:#5ff3ff;--g:#4cc46a;--ink:#fff8e6;--card:#1c1240}
-*{box-sizing:border-box}html{scroll-behavior:smooth;background:var(--bg)}
-body{margin:0;font-family:Nunito,system-ui,sans-serif;color:var(--ink);background:radial-gradient(ellipse at 50% -10%,var(--bg2),var(--bg) 700px) var(--bg) no-repeat;min-height:100vh;overflow-x:hidden}
+:root{--bg:#0e0722;--bg2:#2a1263;--y:#ffd447;--p:#b36bff;--t:#5ff3ff;--o:#ff7a45;--pk:#ff5fa8;--ink:#fff8e6;--card:#1a1038}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--bg);scroll-padding-top:76px}
+body{margin:0;font-family:Nunito,system-ui,sans-serif;color:var(--ink);min-height:100vh;overflow-x:hidden;background:var(--bg)}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:
+ radial-gradient(600px 420px at 12% 8%,#7a3fd055,transparent 70%),
+ radial-gradient(560px 420px at 90% 18%,#ff5fa833,transparent 70%),
+ radial-gradient(700px 520px at 50% 105%,#5ff3ff22,transparent 70%),var(--bg);pointer-events:none}
+#stars{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.7}
 h1,h2,h3{font-family:'Baloo 2',Nunito,sans-serif;margin:0}
 a{color:inherit;text-decoration:none}
-.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
-nav{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
-.logo{font:800 28px 'Baloo 2',sans-serif;letter-spacing:1px}.logo b{color:var(--y)}.logo i{color:var(--t);font-style:normal}
-nav a.l{margin-left:22px;font-weight:800;opacity:.85}nav a.l:hover{opacity:1;color:var(--y)}
-.hero{text-align:center;padding:46px 0 30px;position:relative}
-.hero h1{font-size:clamp(46px,10vw,96px);line-height:1;color:var(--y);text-shadow:0 5px 0 #0007,0 0 40px #ffd44755}
-.hero h1 span{color:var(--t)}
-.hero p{font-size:clamp(17px,3vw,24px);max-width:620px;margin:16px auto 26px;opacity:.92}
-.btn{display:inline-block;font:800 20px 'Baloo 2',sans-serif;background:linear-gradient(#ffd447,#ffb300);color:#2a1a00;padding:14px 32px;border-radius:16px;border:3px solid #fff3;box-shadow:0 6px 0 #0006;transition:.12s;margin:6px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:#0e0722b3;border-bottom:1px solid #ffffff14}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{font:800 26px 'Baloo 2',sans-serif;letter-spacing:.5px;display:flex;align-items:center;gap:8px}
+.logo .lg{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,var(--p),var(--pk));font-size:20px;box-shadow:0 4px 14px #b36bff66;transform:rotate(-6deg)}
+.logo b{color:var(--y)}
+.nl{display:flex;gap:6px}
+.nl a{font-weight:800;padding:8px 14px;border-radius:30px;opacity:.85;transition:.15s}
+.nl a:hover{background:#ffffff1a;opacity:1}
+
+/* HERO */
+.hero{text-align:center;padding:54px 0 26px;position:relative}
+.hi{display:inline-block;font-weight:800;background:#ffffff14;border:2px solid #ffffff26;border-radius:30px;padding:6px 18px;margin-bottom:14px;font-size:15px}
+.hero h1{font-size:clamp(56px,13vw,128px);line-height:.95;letter-spacing:1px;background:linear-gradient(90deg,#ffd447,#ff7a45,#ff5fa8,#b36bff,#5ff3ff,#ffd447);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:shine 8s linear infinite;filter:drop-shadow(0 6px 0 #0006)}
+@keyframes shine{to{background-position:300% 0}}
+.by{font:800 clamp(18px,3.4vw,28px) 'Baloo 2',sans-serif;margin:8px 0 0;color:#fff}
+.by b{color:var(--y)}
+.hero p.d{font-size:clamp(16px,2.6vw,21px);max-width:600px;margin:14px auto 24px;opacity:.9}
+.btn{display:inline-flex;align-items:center;gap:8px;justify-content:center;font:800 20px 'Baloo 2',sans-serif;background:linear-gradient(#ffd447,#ffb300);color:#2a1a00;padding:13px 28px;border-radius:18px;border:3px solid #fff3;box-shadow:0 6px 0 #0006;transition:.12s;margin:6px;cursor:pointer}
 .btn:hover{transform:translateY(-3px) scale(1.04)}.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #0006}
-.btn.alt{background:linear-gradient(#7a3fd0,#5a2aa8);color:#fff}
-.float{position:absolute;font-size:38px;opacity:.5;animation:fl 6s ease-in-out infinite}
-@keyframes fl{50%{transform:translateY(-16px) rotate(8deg)}}
-.feature{display:grid;grid-template-columns:1.1fr 1fr;gap:26px;align-items:center;background:var(--card);border:3px solid #ffffff22;border-radius:26px;padding:22px;margin:26px 0;box-shadow:0 0 60px #b36bff22}
-.feature svg{width:100%;border-radius:18px;display:block}
-.feature h2{font-size:clamp(30px,5vw,46px);color:var(--y)}
+.btn.alt{background:linear-gradient(#8b4fe0,#5a2aa8);color:#fff}
+.btn.pk{background:linear-gradient(#ff7ab8,#ff3d8f);color:#fff}
+.float{position:absolute;font-size:clamp(30px,5vw,48px);animation:fl 6s ease-in-out infinite;filter:drop-shadow(0 6px 8px #0008)}
+@keyframes fl{50%{transform:translateY(-18px) rotate(10deg)}}
+.stats{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:22px 0 4px}
+.stat{background:#ffffff10;border:2px solid #ffffff1f;border-radius:18px;padding:10px 18px;min-width:110px}
+.stat b{display:block;font:800 30px 'Baloo 2',sans-serif;color:var(--t);line-height:1}
+.stat span{font-size:13px;opacity:.8;font-weight:800}
+.tip{font-size:14px;opacity:.65;margin-top:12px}
+
+/* JUMP CHIPS */
+.jump{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:26px 0 8px}
+.jump a{font:800 18px 'Baloo 2',sans-serif;padding:10px 20px;border-radius:40px;border:3px solid var(--c);background:color-mix(in srgb,var(--c) 18%,transparent);transition:.15s}
+.jump a:hover{background:var(--c);color:#1a0b00;transform:translateY(-3px) rotate(-1.5deg)}
+
+/* FEATURE */
+.feature{position:relative;display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:center;background:linear-gradient(135deg,#2c1766,#1a1038 60%);border:3px solid #ffffff26;border-radius:30px;padding:22px;margin:30px 0 10px;box-shadow:0 0 80px #b36bff2e;overflow:hidden}
+.feature::after{content:"";position:absolute;right:-80px;top:-80px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,#ffd44733,transparent 70%)}
+.feature svg{width:100%;border-radius:20px;display:block;box-shadow:0 12px 40px #0009}
+.feature h2{font-size:clamp(34px,5.5vw,56px);color:var(--y);line-height:1}
+.ft{display:inline-block;background:var(--y);color:#2a1a00;font-weight:800;font-size:13px;padding:4px 12px;border-radius:20px;letter-spacing:.5px;margin-bottom:8px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 20px}
 .chip{background:#ffffff14;border:2px solid #ffffff22;border-radius:30px;padding:5px 14px;font-weight:800;font-size:14px}
-h2.sec{font-size:clamp(28px,5vw,40px);margin:46px 0 16px;text-align:center}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
-.card{background:var(--card);border:3px solid #ffffff22;border-radius:22px;overflow:hidden;display:flex;flex-direction:column;transition:.15s;position:relative}
-.card:hover{transform:translateY(-6px);border-color:var(--y);box-shadow:0 12px 40px #0008}
-.card svg{width:100%;display:block}
-.card .b{padding:16px 18px 20px;display:flex;flex-direction:column;gap:8px;flex:1}
-.card h3{font-size:26px}.card p{margin:0;opacity:.85;flex:1}
-.tag{font-size:13px;font-weight:800;color:var(--t);text-transform:uppercase;letter-spacing:1px}
-.badge{position:absolute;top:12px;right:12px;font:800 13px Nunito;padding:4px 12px;border-radius:20px;background:#4cc46a;color:#06240f;box-shadow:0 2px 0 #0006}
+
+/* SECTIONS */
+.sec{margin:54px 0 0}
+.sh{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.si{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;font-size:30px;background:var(--c);box-shadow:0 6px 0 #0005,0 0 30px color-mix(in srgb,var(--c) 55%,transparent);transform:rotate(-5deg);flex:none}
+.sh h2{font-size:clamp(28px,5vw,42px);line-height:1}
+.sh p{margin:2px 0 0;opacity:.8;font-weight:700}
+.sh .ct{margin-left:auto;background:#ffffff14;border-radius:20px;padding:4px 14px;font-weight:800;font-size:14px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px}
+.card{position:relative;display:flex;flex-direction:column;background:var(--card);border:3px solid color-mix(in srgb,var(--c) 45%,#ffffff1a);border-radius:24px;overflow:hidden;transition:transform .18s,box-shadow .18s,border-color .18s}
+.card:hover{transform:translateY(-8px) rotate(-.8deg);border-color:var(--c);box-shadow:0 18px 44px #000a,0 0 30px color-mix(in srgb,var(--c) 40%,transparent)}
+.card .art{position:relative;overflow:hidden}
+.card .art svg{width:100%;display:block;transition:transform .35s}
+.card:hover .art svg{transform:scale(1.07)}
+.card .art::after{content:"";position:absolute;inset:auto 0 0 0;height:50%;background:linear-gradient(transparent,var(--card))}
+.badge{position:absolute;top:12px;left:12px;z-index:2;font:800 12px Nunito;padding:4px 11px;border-radius:20px;background:#4cc46a;color:#06240f;box-shadow:0 2px 0 #0006;letter-spacing:.5px}
 .badge.soon{background:#ffffff33;color:#fff}
-.card .btn{font-size:18px;padding:10px 22px;margin:6px 0 0;text-align:center}
+.new{position:absolute;top:12px;right:12px;z-index:2;font:800 12px Nunito;padding:4px 11px;border-radius:20px;background:var(--pk);color:#fff;box-shadow:0 2px 0 #0006;transform:rotate(4deg)}
+.card .b{padding:4px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1;margin-top:-14px;position:relative;z-index:1}
+.card h3{font-size:26px;line-height:1.05}
+.tag{font-size:12px;font-weight:800;color:var(--c);text-transform:uppercase;letter-spacing:1.2px}
+.card p{margin:0;opacity:.85;flex:1;font-size:15.5px}
+.meta{display:flex;gap:6px;flex-wrap:wrap}
+.meta span{font-size:12.5px;font-weight:800;background:#ffffff14;border-radius:14px;padding:3px 10px}
+.card .btn{font-size:19px;padding:10px 20px;margin:6px 0 0;background:linear-gradient(color-mix(in srgb,var(--c) 100%,#fff 25%),var(--c));color:#1a0b00}
 .card .btn.dis{background:#ffffff22;color:#fffa;box-shadow:none;pointer-events:none}
+
+/* COMING + ABOUT */
 .next{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
-.next div{background:#ffffff0d;border:2px dashed #ffffff33;border-radius:18px;padding:18px;text-align:center}
+.next div{background:#ffffff0d;border:2px dashed #ffffff3a;border-radius:20px;padding:18px;text-align:center}
 .next b{font:800 24px 'Baloo 2';display:block;color:var(--t)}
-.about{background:linear-gradient(135deg,#2c1766,#1c1240);border-radius:26px;padding:28px;text-align:center;margin:46px 0 30px;border:3px solid #ffffff22}
-.about p{max-width:640px;margin:10px auto 0;font-size:18px;opacity:.92}
-footer{text-align:center;padding:26px 0 40px;opacity:.7;font-size:14px}
-#update{display:none;position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--y);color:#2a1a00;font:800 15px 'Baloo 2',sans-serif;padding:12px 18px;border-radius:14px;border:0;box-shadow:0 6px 20px #0008;z-index:9;cursor:pointer}#update.show{display:block}
-#install{display:none}#install.show{display:inline-block}
-.tip{font-size:14px;opacity:.7;margin-top:14px}
-@media (max-width:760px){.feature{grid-template-columns:1fr}nav a.l{display:none}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.about{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center;background:linear-gradient(135deg,#34187a,#1a1038);border-radius:30px;padding:28px;margin:54px 0 30px;border:3px solid #ffffff26;box-shadow:0 0 60px #ff5fa81f}
+.av{width:104px;height:104px;border-radius:30px;background:linear-gradient(135deg,var(--o),var(--pk),var(--p));display:grid;place-items:center;font:800 56px 'Baloo 2';box-shadow:0 8px 0 #0005;transform:rotate(-5deg)}
+.about h2{font-size:clamp(26px,4.4vw,38px)}
+.about p{margin:8px 0 0;font-size:17.5px;opacity:.92}
+footer{text-align:center;padding:26px 0 44px;opacity:.75;font-size:14px}
+footer b{color:var(--y)}
+#update{display:none;position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--y);color:#2a1a00;font:800 15px 'Baloo 2',sans-serif;padding:12px 18px;border-radius:14px;border:0;box-shadow:0 6px 20px #0008;z-index:30;cursor:pointer}#update.show{display:block}
+#install{display:none}#install.show{display:inline-flex}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .6s,transform .6s}
+.rv.in{opacity:1;transform:none}
+@media (max-width:760px){.feature{grid-template-columns:1fr}.nl a:not(.keep){display:none}.about{grid-template-columns:1fr;text-align:center;justify-items:center}.sh .ct{display:none}.float{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <nav><a class="logo" href="#">Game<b>Vedha</b><i>.com</i></a><div><a class="l" href="#games">Games</a><a class="l" href="#next">Coming next</a><a class="l" href="#about">About</a></div></nav>
+<canvas id="stars"></canvas>
+<nav><div class="wrap"><a class="logo" href="#top"><span class="lg">🎮</span><span>Game<b>Vedha</b></span></a>
+  <div class="nl"><a href="#play">Adventure</a><a href="#brain">Brain</a><a href="#learn">Learn</a><a href="#about" class="keep">About</a></div></div></nav>
 
+<div class="wrap" id="top">
   <header class="hero">
-    <span class="float" style="left:4%;top:30px">⚔️</span><span class="float" style="right:6%;top:60px;animation-delay:1s">🐉</span>
-    <span class="float" style="left:12%;bottom:20px;animation-delay:2s">🐑</span><span class="float" style="right:14%;bottom:10px;animation-delay:3s">🦖</span>
-    <h1>Game<span>Vedha</span></h1>
-    <p>Free games you play right in your browser. Designed by Vedhansh. Fun on a computer, a tablet or a phone!</p>
-    <a class="btn" href="games/ano-quest/">▶ Play ANO QUEST</a><a class="btn alt" href="#games">See all games</a><button class="btn alt" id="install" type="button">📲 Install app</button>
+    <span class="float" style="left:2%;top:50px">⚔️</span><span class="float" style="right:3%;top:70px;animation-delay:1s">🐉</span>
+    <span class="float" style="left:9%;bottom:70px;animation-delay:2s">🐑</span><span class="float" style="right:10%;bottom:50px;animation-delay:3s">🦖</span>
+    <span class="float" style="left:20%;top:6px;animation-delay:1.5s">♞</span><span class="float" style="right:21%;top:2px;animation-delay:2.5s">🍕</span>
+    <div class="hi">✨ Free games · No downloads · Play anywhere</div>
+    <h1>GameVedha</h1>
+    <div class="by">Games created by <b>Vedhansh Vallabhaneni</b></div>
+    <p class="d">Jump into adventures, outsmart the computer at chess and train your brain with maths and word games!</p>
+    <a class="btn" href="games/ano-quest/">▶ Play ANO QUEST</a><button class="btn pk" id="surprise" type="button">🎲 Surprise me!</button><button class="btn alt" id="install" type="button">📲 Install app</button>
+    <div class="stats"><div class="stat"><b id="nGames">8</b><span>GAMES</span></div><div class="stat"><b>3</b><span>CATEGORIES</span></div><div class="stat"><b>100%</b><span>FREE</span></div></div>
     <p class="tip">On an iPad or iPhone: tap Share, then Add to Home Screen.</p>
+    <div class="jump"><a href="#play" style="--c:#ff7a45">🎮 Adventure</a><a href="#brain" style="--c:#5ff3ff">♟️ Brain &amp; Board</a><a href="#learn" style="--c:#ffd447">📚 Learn &amp; Play</a></div>
   </header>
 
-  <section class="feature" aria-label="Featured game">
+  <section class="feature rv" aria-label="Featured game">
     <div id="featArt"></div>
-    <div>
-      <div class="tag">⭐ Featured game</div>
+    <div style="position:relative;z-index:1">
+      <span class="ft">⭐ FEATURED GAME</span>
       <h2>ANO QUEST</h2>
       <p style="font-size:18px;margin:8px 0 0">Choose Jack or Alice, collect coins, fight monsters and save the fantasy world from the Dark Shadow King!</p>
       <div class="chips"><span class="chip">🌍 6 worlds</span><span class="chip">🐾 Evolving pets</span><span class="chip">🧱 Build as you go</span><span class="chip">👑 Boss battle</span><span class="chip">👗 Costumes</span></div>
@@ -87,36 +149,42 @@ footer{text-align:center;padding:26px 0 40px;opacity:.7;font-size:14px}
     </div>
   </section>
 
-  <h2 class="sec" id="games">All games</h2>
-  <div class="grid" id="grid"></div>
+  <div id="sections"></div>
 
-  <h2 class="sec" id="next">Coming next</h2>
-  <div class="next">
-    <div><b>🔢 MathVedha</b>Number games that make maths feel like an adventure.</div>
-    <div><b>🔤 LangVedha</b>Learn words and letters by playing.</div>
-    <div><b>💡 Your idea?</b>More games are on the way from Vedhansh's imagination!</div>
-  </div>
+  <section class="sec rv" id="next">
+    <div class="sh"><div class="si" style="--c:#b36bff">🚀</div><div><h2>Coming next</h2><p>More games are on the way!</p></div></div>
+    <div class="next">
+      <div><b>🔢 MathVedha</b>Number games that make maths feel like an adventure.</div>
+      <div><b>🔤 LangVedha</b>Learn words and letters by playing, including Telugu and Hindi.</div>
+      <div><b>💡 Your idea?</b>More games are on the way from Vedhansh's imagination!</div>
+    </div>
+  </section>
 
-  <section class="about" id="about">
-    <h2>Made by a game designer</h2>
-    <p>GameVedha is home to games designed by Vedhansh. He comes up with the heroes, the monsters and the levels, and builds them together with his dad. Every game here is made with love and is free to play.</p>
+  <section class="about rv" id="about">
+    <div class="av">V</div>
+    <div><h2>Hi, I'm Vedhansh Vallabhaneni!</h2>
+    <p>I'm a game designer. I come up with the heroes, the monsters and the levels, and I build the games together with my dad. Every game here is made with love and is free to play. I hope you have as much fun playing them as I had making them!</p></div>
   </section>
   <button id="update" type="button">New version ready. Tap to update</button>
-  <footer>© <span id="yr"></span> GameVedha · Made with ❤️ for players of all ages</footer>
+  <footer>© <span id="yr"></span> <b>GameVedha</b> · Created by Vedhansh Vallabhaneni · Made with ❤️ for players of all ages</footer>
 </div>
 
 <script>
-// Every game is a folder of this site: games/<name>/index.html. Set url to that folder and status to 'live'.
-// ---- To add a game: add one line here. status: 'live' or 'soon'. url: where the game lives. ----
+// ---- To add a game: add one line to GAMES. cat: play | brain | learn. status: 'live' or 'soon'. url: the game's folder. ----
+const SECS=[
+ {id:'play',icon:'🎮',title:'Action & Adventure',sub:'Run, jump, fight and explore!',color:'#ff7a45'},
+ {id:'brain',icon:'♟️',title:'Brain & Board Games',sub:'Think ahead and outsmart your opponent.',color:'#5ff3ff'},
+ {id:'learn',icon:'📚',title:'Learn & Play',sub:'Maths and words, disguised as fun.',color:'#ffd447'}
+];
 const GAMES=[
-  {id:'ano',title:'ANO QUEST',tag:'Fantasy adventure',desc:'Platforming, fighting and pets in six magical worlds. Defeat the Dark Shadow King!',url:'games/ano-quest/',status:'live'},
-  {id:'sheep',title:'Sheep Run',tag:'Arcade runner',desc:'Dash, dodge and keep the flock safe in this fast and fluffy game.',url:'games/sheeprun/',status:'live'},
-  {id:'dino',title:'Dino Evolutionary',tag:'Action',desc:'A tiny dino falls through a portal and fights its way to evolve into something mighty.',url:'games/dino/',status:'live'},
-  {id:'chess',title:'Chess',tag:'Board game',desc:'Play the computer at three levels, or challenge a friend on the same screen.',url:'games/chess/',status:'live'},
-  {id:'times',title:'Times Table Blaster',tag:'Learning · Maths',desc:'Blast the bubble with the right answer before it lands. Pick your tables and speed.',url:'games/times-table/',status:'live'},
-  {id:'spell',title:'Spelling Bee Quest',tag:'Learning · Spelling',desc:'Hear the word, read the clue and build it from letter tiles. Year 4 and 11+ words.',url:'games/spelling/',status:'live'},
-  {id:'wizard',title:'Word Wizard',tag:'Learning · Words',desc:'Guess the secret 5-letter word in six tries. Green, yellow, grey: crack the code!',url:'games/word-wizard/',status:'live'},
-  {id:'pizza',title:'Fraction Pizza',tag:'Learning · Maths',desc:'Colour slices, name fractions, compare pizzas and find equal fractions.',url:'games/fraction-pizza/',status:'live'}
+  {id:'ano',cat:'play',title:'ANO QUEST',tag:'Fantasy adventure',desc:'Platforming, fighting and pets in six magical worlds. Defeat the Dark Shadow King!',url:'games/ano-quest/',status:'live',meta:['1 player','Touch or keys']},
+  {id:'sheep',cat:'play',title:'Sheep Run',tag:'Arcade runner',desc:'Dash, dodge and keep the flock safe in this fast and fluffy game.',url:'games/sheeprun/',status:'live',meta:['1 player','3 worlds','Boss fights']},
+  {id:'dino',cat:'play',title:'Dino Evolutionary',tag:'Action',desc:'A tiny dino falls through a portal and fights its way to evolve into something mighty.',url:'games/dino/',status:'live',meta:['1 player','Evolve!']},
+  {id:'chess',cat:'brain',title:'Chess',tag:'Board game',desc:'Play the computer at three levels, or challenge a friend on the same screen.',url:'games/chess/',status:'live',meta:['1–2 players','3 levels','Hints']},
+  {id:'times',cat:'learn',title:'Times Table Blaster',tag:'Maths',desc:'Blast the bubble with the right answer before it lands. Pick your tables and speed.',url:'games/times-table/',status:'live',meta:['1 player','Tables 2–12'],isNew:1},
+  {id:'spell',cat:'learn',title:'Spelling Bee Quest',tag:'Spelling',desc:'Hear the word, read the clue and build it from letter tiles. Year 4 and 11+ words.',url:'games/spelling/',status:'live',meta:['1 player','Speaks words'],isNew:1},
+  {id:'wizard',cat:'learn',title:'Word Wizard',tag:'Words',desc:'Guess the secret 5-letter word in six tries. Green, yellow, grey: crack the code!',url:'games/word-wizard/',status:'live',meta:['1 player','Daily streak'],isNew:1},
+  {id:'pizza',cat:'learn',title:'Fraction Pizza',tag:'Maths',desc:'Colour slices, name fractions, compare pizzas and find equal fractions.',url:'games/fraction-pizza/',status:'live',meta:['1 player','3 levels'],isNew:1}
 ];
 const ART={
  ano:`<svg viewBox="0 0 300 180"><defs><linearGradient id="a1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06182a"/><stop offset=".6" stop-color="#12563f"/><stop offset="1" stop-color="#f5c25a"/></linearGradient></defs>
@@ -147,11 +215,26 @@ const ART={
  pizza:`<svg viewBox="0 0 300 180"><defs><linearGradient id="f1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fcd34d"/><stop offset="1" stop-color="#fb923c"/></linearGradient></defs><rect width="300" height="180" fill="url(#f1)"/><g transform="translate(150 92)"><circle r="68" fill="#d9993e"/><circle r="61" fill="#fff3c4"/><path d="M0 0 L-0.0 -61.0 A61 61 0 0 1 43.1 -43.1Z" fill="#ef5b3b" stroke="#d9993e" stroke-width="2.5"/><path d="M0 0 L43.1 -43.1 A61 61 0 0 1 61.0 0.0Z" fill="#ef5b3b" stroke="#d9993e" stroke-width="2.5"/><path d="M0 0 L61.0 0.0 A61 61 0 0 1 43.1 43.1Z" fill="#ef5b3b" stroke="#d9993e" stroke-width="2.5"/><path d="M0 0 L43.1 43.1 A61 61 0 0 1 -0.0 61.0Z" fill="#fff3c4" stroke="#d9993e" stroke-width="2.5"/><path d="M0 0 L-0.0 61.0 A61 61 0 0 1 -43.1 43.1Z" fill="#fff3c4" stroke="#d9993e" stroke-width="2.5"/><path d="M0 0 L-43.1 43.1 A61 61 0 0 1 -61.0 -0.0Z" fill="#fff3c4" stroke="#d9993e" stroke-width="2.5"/><path d="M0 0 L-61.0 -0.0 A61 61 0 0 1 -43.1 -43.1Z" fill="#fff3c4" stroke="#d9993e" stroke-width="2.5"/><path d="M0 0 L-43.1 -43.1 A61 61 0 0 1 0.0 -61.0Z" fill="#fff3c4" stroke="#d9993e" stroke-width="2.5"/><g fill="#b91c1c"><circle cx="22" cy="-30" r="8"/><circle cx="38" cy="-2" r="8"/><circle cx="20" cy="30" r="8"/></g></g><text x="255" y="90" text-anchor="middle" font-size="38" font-weight="800" fill="#7c2d12" font-family="Trebuchet MS,sans-serif">3/8</text></svg>`
 };
 document.getElementById('featArt').innerHTML=ART.ano;
-document.getElementById('grid').innerHTML=GAMES.map(g=>{const live=g.status==='live'&&g.url;
-  return `<article class="card">${ART[g.id]||''}<span class="badge ${live?'':'soon'}">${live?'● LIVE':'COMING SOON'}</span>
-  <div class="b"><div class="tag">${g.tag}</div><h3>${g.title}</h3><p>${g.desc}</p>
-  <a class="btn ${live?'':'dis'}" ${live?`href="${g.url}"`:''}>${live?'▶ Play':'Coming soon'}</a></div></article>`}).join('');
+document.getElementById('sections').innerHTML=SECS.map(s=>{const gs=GAMES.filter(g=>g.cat===s.id);return `<section class="sec rv" id="${s.id}" style="--c:${s.color}">
+  <div class="sh"><div class="si">${s.icon}</div><div><h2>${s.title}</h2><p>${s.sub}</p></div><span class="ct">${gs.length} ${gs.length===1?'game':'games'}</span></div>
+  <div class="grid">${gs.map(g=>{const live=g.status==='live'&&g.url;return `<article class="card">
+    <div class="art">${ART[g.id]||''}<span class="badge ${live?'':'soon'}">${live?'● LIVE':'COMING SOON'}</span>${g.isNew?'<span class="new">NEW!</span>':''}</div>
+    <div class="b"><div class="tag">${g.tag}</div><h3>${g.title}</h3><p>${g.desc}</p>
+    <div class="meta">${(g.meta||[]).map(m=>`<span>${m}</span>`).join('')}</div>
+    <a class="btn ${live?'':'dis'}" ${live?`href="${g.url}"`:''}>${live?'▶ Play':'Coming soon'}</a></div></article>`}).join('')}</div></section>`}).join('');
+document.getElementById('nGames').textContent=GAMES.filter(g=>g.status==='live').length;
 document.getElementById('yr').textContent=new Date().getFullYear();
+document.getElementById('surprise').onclick=()=>{const l=GAMES.filter(g=>g.status==='live'&&g.url);location.href=l[Math.random()*l.length|0].url;};
+// scroll reveal
+const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.08}):null;
+document.querySelectorAll('.rv').forEach(el=>io?io.observe(el):el.classList.add('in'));
+// twinkling stars
+(()=>{const c=document.getElementById('stars'),x=c.getContext('2d');let W,H,S=[];
+ const rs=()=>{W=c.width=innerWidth;H=c.height=innerHeight;S=Array.from({length:Math.min(90,W/10|0)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.6+.3,p:Math.random()*6}));draw(0);};
+ function draw(t){x.clearRect(0,0,W,H);for(const s of S){x.globalAlpha=.25+.55*Math.abs(Math.sin(t/1200+s.p));x.fillStyle='#fff';x.beginPath();x.arc(s.x,s.y,s.r,0,7);x.fill();}}
+ addEventListener('resize',rs);rs();
+ if(!matchMedia('(prefers-reduced-motion:reduce)').matches){(function loop(t){draw(t);requestAnimationFrame(loop);})(0);}
+})();
 // ---- Install as an app + offline support ----
 let dip=null;const ib=document.getElementById('install');
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;ib.classList.add('show');});

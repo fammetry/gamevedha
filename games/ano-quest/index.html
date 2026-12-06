@@ -189,7 +189,7 @@ svg{overflow:visible}
 <section class="screen" id="win" style="background:#000a"><h2 id="winTitle" style="color:var(--accent)">🏆 Level Complete!</h2>
   <div class="sub" id="winTxt"></div><button id="nextLv" onclick="startGame(lvl+1)">Next Level ▶</button><button class="small" onclick="startGame()">↻ Play Again</button><button class="small" onclick="go('levels')">Level Select</button></section>
 
-<div id="hud"><span id="hHearts"></span><span id="hCoins"></span><span id="hBuild"></span><button class="small" id="pauseBtn" onclick="pauseGame()">⏸</button></div>
+<div id="hud"><span id="hHearts"></span><span id="hCoins"></span><span id="hTime">⏱ 0:00</span><span id="hBuild"></span><button class="small" id="pauseBtn" onclick="pauseGame()">⏸</button></div>
 <div id="bossbar">👑 Dark Shadow King<div><i></i></div></div>
 <div id="touch">
   <div class="tg"><button class="tb" data-k="left">◀</button><button class="tb" data-k="right">▶</button></div>
@@ -714,7 +714,7 @@ function startGame(i){if(typeof i==='number')lvl=Math.max(0,Math.min(LEVELS.leng
   toast(LV.icon+' '+LV.name+(LV.water?' — tap jump to swim!':LV.ice?' — watch out, it\'s slippery!':LV.boss?' — defeat the Dark Shadow King!':' — ← → move · ↑ jump · X attack · B build'),4500)}
 function winLevel(){const g=Gm;if(g.done)return;g.done=true;musStop();sfx.win();addXp(LV.boss?60:20);bank+=g.coins;save();
   document.getElementById('winTitle').textContent=LV.boss?'👑 LEGENDARY HERO! 👑':'🏆 Level Complete!';
-  document.getElementById('winTxt').textContent=(LV.boss?name+' defeated the Dark Shadow King and saved the fantasy world of Ano! ':'')+name+' found '+g.got+' of '+g.total+' coins and built '+g.built.length+' things!';
+  document.getElementById('winTxt').textContent=(LV.boss?name+' defeated the Dark Shadow King and saved the fantasy world of Ano! ':'')+name+' found '+g.got+' of '+g.total+' coins and built '+g.built.length+' things in '+fmTime(g.t)+'!';
   document.getElementById('nextLv').style.display=lvl<LEVELS.length-1?'':'none';
   setTimeout(()=>showOnly('win'),700)}
 function bossBar(){const b=Gm.boss;document.querySelector('#bossbar i').style.width=(100*Math.max(0,b.hp)/b.max)+'%'}
@@ -907,7 +907,8 @@ function gdraw(now){
   if(LV.water){c.fillStyle='rgba(30,150,230,.2)';c.fillRect(g.cam-60,-400,lw+120,1200)}
   if(LV.dark){const dg=c.createRadialGradient(g.x,g.y-45,50,g.x,g.y-45,300);dg.addColorStop(0,'rgba(0,0,12,0)');dg.addColorStop(1,'rgba(0,0,12,'+LV.dark+')');c.fillStyle=dg;c.fillRect(g.cam-60,-400,lw+120,1200)}
   c.restore()}
-function gameFrame(dt,now){if(!paused&&!Gm.done)gstep(dt);else if(Gm.done)Gm.gp.forEach(p=>{p.l-=dt});gdraw(now)}
+let lastTs=-1;const fmTime=t=>{t=Math.floor(t);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');};
+function gameFrame(dt,now){{const sec=Math.floor(Gm.t);if(sec!==lastTs){lastTs=sec;document.getElementById('hTime').textContent='⏱ '+fmTime(Gm.t);}}if(!paused&&!Gm.done)gstep(dt);else if(Gm.done)Gm.gp.forEach(p=>{p.l-=dt});gdraw(now)}
 
 requestAnimationFrame(loop);
 applyTheme();

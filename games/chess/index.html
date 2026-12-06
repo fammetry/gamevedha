@@ -29,6 +29,9 @@ a.back{color:#c4b5fd;text-decoration:none;font-weight:700}
 .who{width:var(--bs);display:flex;align-items:center;justify-content:space-between;font-size:15px;min-height:28px}
 .who .cap{font-size:20px;letter-spacing:-3px;opacity:.9}
 .who .nm{font-weight:800;opacity:.9}
+.who .clk{font-weight:800;font-variant-numeric:tabular-nums;background:#ffffff14;border:2px solid #ffffff22;border-radius:10px;padding:1px 10px;font-size:16px}
+.who.turn .clk{background:#34d39922;border-color:#34d399}.who .clk.low{color:#f87171;border-color:#f87171}
+#ovM{white-space:pre-line}
 .who.turn .nm::before{content:"▶ ";color:#34d399}
 :root{--bs:min(96vw,calc(100dvh - 250px),640px)}
 #board{width:var(--bs);height:var(--bs);display:grid;grid-template:repeat(8,1fr)/repeat(8,1fr);border-radius:10px;overflow:hidden;border:5px solid #4c2a99;box-shadow:0 12px 40px #000a,0 0 0 2px #00000055}
@@ -67,6 +70,8 @@ a.back{color:#c4b5fd;text-decoration:none;font-weight:700}
   <div class="card">
     <div class="lbl">Mode</div>
     <div class="chips" id="cMode"><div class="chip on" data-v="cpu">🤖 vs Computer</div><div class="chip" data-v="2p">👫 Two Players</div></div>
+    <div class="lbl">Clock</div>
+    <div class="chips" id="cClk"><div class="chip" data-v="off">Off</div><div class="chip on" data-v="up">⏱ Stopwatch</div><div class="chip" data-v="300">5 min</div><div class="chip" data-v="600">10 min</div></div>
     <div id="cpuOpts" style="display:flex;flex-direction:column;gap:12px">
       <div class="lbl">Computer level</div>
       <div class="chips" id="cLvl"><div class="chip" data-v="easy">🐣 Easy</div><div class="chip on" data-v="med">🦊 Medium</div><div class="chip" data-v="hard">🐉 Hard</div></div>
@@ -85,9 +90,9 @@ a.back{color:#c4b5fd;text-decoration:none;font-weight:700}
 
 <div id="game" class="screen hidden">
   <div id="top"><button class="btn sec" id="menuBtn">☰</button><div id="status"></div><button class="btn sec" id="sndBtn">🔊</button></div>
-  <div class="who" id="whoTop"><span class="nm"></span><span class="cap"></span></div>
+  <div class="who" id="whoTop"><span class="nm"></span><span class="clk"></span><span class="cap"></span></div>
   <div id="board"></div>
-  <div class="who" id="whoBot"><span class="nm"></span><span class="cap"></span></div>
+  <div class="who" id="whoBot"><span class="nm"></span><span class="clk"></span><span class="cap"></span></div>
   <div id="ctl"><button class="btn sec" id="undoBtn">↩ Undo</button><button class="btn sec" id="hintBtn">💡 Hint</button><button class="btn sec" id="flipBtn">🔄 Flip</button><button class="btn sec" id="newBtn">♻ New</button></div>
 </div>
 
@@ -237,6 +242,20 @@ function pickMove(level){
 const $=id=>document.getElementById(id);
 let mode='cpu',level='med',me=true,f2f=false,flip=false,sel=null,targets=[],hist=[],keys=[],last=null,over=null,thinking=false,hintMv=null,sndOn=true;
 let aiTimer=null;
+let selClk='up',clkMode='up',clkT=[0,0],clkLast=0,clkId=0;
+const fmClk=t=>{t=Math.max(0,Math.ceil(clkMode==='up'?t-.999:t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');};
+function updClk(){
+  for(const [id,w] of [['whoTop',flip],['whoBot',!flip]]){const e=$(id).querySelector('.clk');
+    if(clkMode==='off'){e.style.display='none';continue;}e.style.display='';const v=clkT[w?0:1];e.textContent='⏱ '+fmClk(v);e.classList.toggle('low',clkMode!=='up'&&v<30);}
+}
+function clkTick(){
+  const now=Date.now(),dt=Math.min(1,(now-clkLast)/1000);clkLast=now;
+  if(clkMode==='off'||over||$('game').classList.contains('hidden'))return;
+  const i=side?0:1;
+  if(clkMode==='up')clkT[i]+=dt;else{clkT[i]-=dt;if(clkT[i]<=0){clkT[i]=0;over={title:(side?'Black':'White')+' wins on time',msg:'The clock ran out!',winner:!side,time:true};sEnd(mode==='2p'||over.winner===me);showOver();render();}}
+  updClk();
+}
+function clkReset(){clkMode=selClk==='off'||selClk==='up'?selClk:+selClk;clkT=clkMode==='up'||clkMode==='off'?[0,0]:[clkMode,clkMode];clkLast=Date.now();clearInterval(clkId);clkId=setInterval(clkTick,200);}
 const boardEl=$('board'),sqs=[];
 for(let d=0;d<64;d++){const e=document.createElement('div');e.className='sq';e.dataset.d=d;e.addEventListener('pointerdown',ev=>{ev.preventDefault();tap(+e.dataset.d);});boardEl.appendChild(e);sqs.push(e);}
 function sqOf(d){return flip?63-d:d;}
@@ -276,7 +295,7 @@ function render(){
   const lost=c=>Object.keys(init).sort((a,b)=>V[b]-V[a]).map(t=>GL[t].repeat(Math.max(0,init[t]-(c[t]||0)))).join('');
   const topWhite=flip; // who is at top
   const nm=w=>mode==='2p'?(w?'⚪ White':'⚫ Black'):(w===me?(w?'⚪ You (White)':'⚫ You (Black)'):'🤖 Computer');
-  const setW=(el,w)=>{el.querySelector('.nm').textContent=nm(w);el.querySelector('.cap').textContent=lost(w?cntB:cntW);el.classList.toggle('turn',!over&&side===w);};
+  const setW=(el,w)=>{el.querySelector('.nm').textContent=nm(w);el.querySelector('.cap').textContent=lost(w?cntB:cntW);el.classList.toggle('turn',!over&&side===w);};updClk();
   setW($('whoTop'),topWhite);setW($('whoBot'),!topWhite);
   // status
   let s='';
@@ -324,7 +343,8 @@ function evaluateEnd(){
 }
 function showOver(){
   setTimeout(()=>{if(!over)return;let t=over.title,m=over.msg;
-    if(mode==='cpu'&&over.winner!==undefined){t=over.winner===me?'🎉 You win!':'Computer wins';m=over.winner===me?'Checkmate — brilliant!':'Checkmate. Try again, you can do it!';}
+    if(mode==='cpu'&&over.winner!==undefined){t=over.winner===me?'🎉 You win!':'Computer wins';m=over.time?(over.winner===me?'The computer ran out of time!':'Your clock ran out. Try again!'):(over.winner===me?'Checkmate — brilliant!':'Checkmate. Try again, you can do it!');}
+    if(clkMode!=='off')m+='\n⏱ White '+fmClk(clkT[0])+' · Black '+fmClk(clkT[1])+(clkMode==='up'?' (time used)':' (time left)');
     $('ovT').textContent=t;$('ovM').textContent=m;$('over').classList.remove('hidden');},700);
 }
 function scheduleAI(){
@@ -332,7 +352,7 @@ function scheduleAI(){
   aiTimer=setTimeout(()=>{const m=pickMove(level);thinking=false;if(m&&!over)play(m);else render();},120);
 }
 function newGame(){
-  clearTimeout(aiTimer);thinking=false;setup();hist=[];keys=[posKey()];last=null;over=null;sel=null;targets=[];hintMv=null;
+  clkReset();clearTimeout(aiTimer);thinking=false;setup();hist=[];keys=[posKey()];last=null;over=null;sel=null;targets=[];hintMv=null;
   $('over').classList.add('hidden');$('promo').classList.add('hidden');
   flip=(mode==='cpu'&&!me);render();
   if(mode==='cpu'&&side!==me)scheduleAI();
@@ -353,7 +373,7 @@ function hint(){
 function chips(id,cb){const el=$(id);el.addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;[...el.children].forEach(x=>x.classList.remove('on'));c.classList.add('on');cb(c.dataset.v);});}
 let selSide='w',selF2F='0';
 chips('cMode',v=>{mode=v;$('cpuOpts').style.display=v==='cpu'?'flex':'none';$('tpOpts').style.display=v==='2p'?'flex':'none';});
-chips('cLvl',v=>level=v);chips('cSide',v=>selSide=v);chips('cF2F',v=>selF2F=v);
+chips('cLvl',v=>level=v);chips('cClk',v=>selClk=v);chips('cSide',v=>selSide=v);chips('cF2F',v=>selF2F=v);
 $('goBtn').onclick=()=>{
   f2f=selF2F==='1';me=selSide==='w'?true:selSide==='b'?false:Math.random()<.5;
   $('menu').classList.add('hidden');$('game').classList.remove('hidden');newGame();

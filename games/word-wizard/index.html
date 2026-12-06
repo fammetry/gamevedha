@@ -53,7 +53,7 @@ a.back{color:#c4b5fd;text-decoration:none;font-weight:700}
   <a class="back" href="../../">← Back to GameVedha</a>
 </div>
 <div id="game" class="screen hidden">
-  <div class="bar"><button class="btn sec" id="quit">✕</button><div id="streak" style="font-weight:800"></div><button class="btn sec" id="hint">💡 Hint</button></div>
+  <div class="bar"><button class="btn sec" id="quit">✕</button><div id="streak" style="font-weight:800"></div><div id="tm" style="font-weight:800;color:#67e8f9">⏱ 0:00</div><button class="btn sec" id="hint">💡 Hint</button></div>
   <div id="msg"></div><div id="grid"></div><div id="kb"></div>
 </div>
 <div id="over" class="ov hidden"><div class="dlg"><h2 id="oT"></h2><div id="oS" style="font-size:20px"></div><button class="btn" id="again">Play again</button><button class="btn sec" id="oMenu">Menu</button></div></div>
@@ -111,10 +111,13 @@ function submit(){
   if(row>=6){done=true;save('ww_streak',0);setTimeout(()=>{sBad();end(false);},900);}
   else sGood();
 }
+const TM={t:0,s:0,on:false,id:0,el:null,f(s){s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');},get(){return this.on?(Date.now()-this.s)/1000:this.t;},draw(){if(this.el)this.el.textContent='⏱ '+this.f(this.get());},
+  start(el){this.el=el;this.s=Date.now();this.on=true;clearInterval(this.id);this.id=setInterval(()=>this.draw(),250);this.draw();},stop(){if(this.on){this.t=(Date.now()-this.s)/1000;this.on=false;clearInterval(this.id);}this.draw();return this.t;}};
 function end(win){
+  const secs=TM.stop();
   $('oT').textContent=win?'🎉 You got it!':'The word was…';
   $('oS').innerHTML=win?'Solved in <b>'+(row+1)+'</b> '+(row?'tries':'try')+'!<br>Streak: 🔥 '+load('ww_streak',0):'<span style="font-size:34px;font-weight:800;letter-spacing:4px;color:#fde047;text-transform:uppercase">'+target+'</span><br>Next one will be yours!';
-  $('streak').textContent='🔥 Streak: '+load('ww_streak',0);$('over').classList.remove('hidden');
+  $('streak').textContent='🔥 Streak: '+load('ww_streak',0);$('oS').insertAdjacentHTML('beforeend','<br>⏱ Time: '+TM.f(secs));$('over').classList.remove('hidden');
 }
 $('hint').onclick=()=>{ // reveal a letter position not yet found green
   if(done||!hints)return;const found=new Set();guesses.forEach(g=>{for(let i=0;i<5;i++)if(g[i]===target[i])found.add(i);});
@@ -122,8 +125,8 @@ $('hint').onclick=()=>{ // reveal a letter position not yet found green
   msg('💡 Letter '+(i+1)+' is "'+target[i].toUpperCase()+'"',4000);hintsUsed++;
 };
 document.addEventListener('keydown',e=>{if($('game').classList.contains('hidden')||e.ctrlKey||e.metaKey)return;if(e.key==='Enter'||e.key==='Backspace')press(e.key);else if(/^[a-zA-Z]$/.test(e.key))press(e.key.toLowerCase());});
-const go=()=>{$('over').classList.add('hidden');$('menu').classList.add('hidden');$('game').classList.remove('hidden');reset();};
-$('go').onclick=go;$('again').onclick=go;$('quit').onclick=()=>{$('game').classList.add('hidden');$('menu').classList.remove('hidden');};
+const go=()=>{$('over').classList.add('hidden');$('menu').classList.add('hidden');$('game').classList.remove('hidden');reset();TM.start($('tm'));};
+$('go').onclick=go;$('again').onclick=go;$('quit').onclick=()=>{TM.stop();$('game').classList.add('hidden');$('menu').classList.remove('hidden');};
 $('oMenu').onclick=()=>{$('over').classList.add('hidden');$('quit').onclick();};
 window.__w={set target(t){target=t;},press,get target(){return target;}};
 

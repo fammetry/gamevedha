@@ -34,11 +34,13 @@ a.back{color:#c4b5fd;text-decoration:none;font-weight:700}
 
 <div id="menu" class="screen">
   <h1>✖️ Times Table<br>Blaster</h1>
-  <div class="sub">Tap the bubble with the right answer before it lands. Three lives!</div>
+  <div class="sub">Tap the bubble with the right answer before it lands. Play classic, or race the 60-second clock!</div>
   <div class="card">
     <div class="lbl">Which tables?</div>
     <div class="chips" id="tb"></div>
     <div class="chips"><div class="chip" id="allT">All 2–12</div><div class="chip" id="clrT">Clear</div></div>
+    <div class="lbl">Mode</div>
+    <div class="chips" id="md"><div class="chip on" data-v="0">❤️ Classic · 3 lives</div><div class="chip" data-v="1">⏱️ 60-second sprint</div></div>
     <div class="lbl">Speed</div>
     <div class="chips" id="sp"><div class="chip" data-v="0.75">🐢 Chill</div><div class="chip on" data-v="1">🚀 Normal</div><div class="chip" data-v="1.35">⚡ Fast</div></div>
   </div>
@@ -67,13 +69,15 @@ function chips(id,cb,multi){const el=$(id);el.addEventListener('click',e=>{const
 
 
 const cv=$('cv'),cx=cv.getContext('2d'),W=720,H=520;
+let mode=0,tsec=0;
 let tabs=new Set(load('tt_tabs',[2,3,4,5])),speedM=1,run=false,lives=3,score=0,combo=0,q=null,bub=[],lasers=[],parts=[],miss=new Map(),lock=false,aim=-Math.PI/2,shakeT=0,lt=0,solved=0;
 const tb=$('tb');for(let n=2;n<=12;n++){const d=document.createElement('div');d.className='chip'+(tabs.has(n)?' on':'');d.textContent=n;d.dataset.n=n;tb.appendChild(d);}
 tb.addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;const n=+c.dataset.n;if(tabs.has(n))tabs.delete(n);else tabs.add(n);c.classList.toggle('on');save('tt_tabs',[...tabs]);});
 $('allT').onclick=()=>{tabs=new Set([2,3,4,5,6,7,8,9,10,11,12]);[...tb.children].forEach(c=>c.classList.add('on'));save('tt_tabs',[...tabs]);};
 $('clrT').onclick=()=>{tabs.clear();[...tb.children].forEach(c=>c.classList.remove('on'));};
-chips('sp',v=>speedM=+v);
-const showBest=()=>{const b=load('tt_best',0);$('best').textContent=b?'🏆 Best score: '+b:'';};showBest();
+chips('sp',v=>speedM=+v);chips('md',v=>{mode=+v;showBest();});
+const showBest=()=>{const b=load(mode?'tt_best60':'tt_best',0);$('best').textContent=b?'🏆 Best score: '+b:'';};showBest();
+const fm=s=>{s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 function newQ(){
   const t=[...tabs];let a=t[Math.random()*t.length|0],b=2+(Math.random()*11|0);if(Math.random()<.5)[a,b]=[b,a];
   const ans=a*b,set=new Set([ans]),cand=shuffle([ans+a,ans-a,ans+b,ans-b,ans+10,ans-10,ans+1,ans-1,ans+2,(a+1)*b,a*(b+1),(a-1)*b,a*(b-1)]),opts=[ans];
@@ -84,14 +88,14 @@ function newQ(){
 }
 function startGame(){
   if(!tabs.size){tabs=new Set([2,3,4,5]);[...tb.children].forEach(c=>c.classList.toggle('on',tabs.has(+c.dataset.n)));}
-  lives=3;score=0;combo=0;solved=0;miss=new Map();lasers=[];parts=[];$('over').classList.add('hidden');$('menu').classList.add('hidden');$('game').classList.remove('hidden');
+  lives=3;score=0;combo=0;solved=0;tsec=0;miss=new Map();lasers=[];parts=[];$('over').classList.add('hidden');$('menu').classList.add('hidden');$('game').classList.remove('hidden');
   newQ();run=true;lt=performance.now();requestAnimationFrame(loop);
 }
 function boom(x,y,col){for(let i=0;i<22;i++){const a=Math.random()*6.28,s=1+Math.random()*5;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,c:col});}}
-function lose(){lives--;combo=0;shakeT=.3;sBad();const k=q.a+' × '+q.b+' = '+q.ans;miss.set(k,(miss.get(k)||0)+1);if(lives<=0)endGame();}
+function lose(){if(!mode)lives--;combo=0;shakeT=.3;sBad();const k=q.a+' × '+q.b+' = '+q.ans;miss.set(k,(miss.get(k)||0)+1);if(lives<=0&&!mode)endGame();}
 function endGame(){
-  run=false;const best=load('tt_best',0);let nb=score>best;if(nb)save('tt_best',score);showBest();
-  $('oT').textContent=nb&&score>0?'🏆 New best!':'Game over';$('oS').textContent='Score '+score+' · '+solved+' correct';
+  run=false;const bk=mode?'tt_best60':'tt_best',best=load(bk,0);let nb=score>best;if(nb)save(bk,score);showBest();
+  $('oT').textContent=nb&&score>0?'🏆 New best!':(mode?'Time’s up!':'Game over');$('oS').textContent='Score '+score+' · '+solved+' correct · ⏱ '+fm(tsec);
   const m=[...miss.keys()].slice(0,8);$('oM').innerHTML=m.length?'<b>Practise these:</b><br>'+m.join('<br>'):'Perfect run, wow!';
   setTimeout(()=>{if(!run)$('over').classList.remove('hidden');},500);sWin();
 }
@@ -110,7 +114,7 @@ $('go').onclick=startGame;$('again').onclick=startGame;$('oMenu').onclick=()=>{$
 const stars=Array.from({length:60},()=>({x:Math.random()*W,y:Math.random()*H,s:Math.random()*1.8+.4}));
 function loop(ts){
   if(!run){draw();return;}
-  const dt=Math.min(.05,(ts-lt)/1000);lt=ts;
+  const dt=Math.min(.05,(ts-lt)/1000);lt=ts;tsec+=dt;if(mode&&tsec>=60){tsec=60;endGame();draw();return;}
   const vy=(0.55+Math.min(solved/45,1)*.9)*speedM;
   for(const b of bub){if(b.dead===2){b.y+=2;continue;}if(b.dead)continue;b.y+=vy*dt*60;if(b.ok&&b.y>H-96&&!lock){b.dead=1;boom(b.x,b.y,'#f87171');lose();if(run){lock=true;bub.forEach(o=>{if(!o.dead)o.dead=2;});setTimeout(()=>{if(run)newQ();},500);}}}
   for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.l-=dt*1.6;}parts=parts.filter(p=>p.l>0);
@@ -138,9 +142,10 @@ function draw(){
   // ship
   cx.save();cx.translate(W/2,H-34);cx.rotate(aim+Math.PI/2);cx.fillStyle='#34d399';cx.beginPath();cx.moveTo(0,-30);cx.lineTo(22,22);cx.lineTo(0,12);cx.lineTo(-22,22);cx.closePath();cx.fill();cx.fillStyle='#bbf7d0';cx.beginPath();cx.arc(0,-2,7,0,7);cx.fill();cx.restore();
   // HUD
-  cx.textBaseline='middle';cx.font='28px sans-serif';cx.textAlign='left';cx.fillText('❤️'.repeat(Math.max(0,lives))+'🖤'.repeat(Math.max(0,3-lives)),64,100);
+  cx.textBaseline='middle';cx.font='28px sans-serif';cx.textAlign='left';if(!mode)cx.fillText('❤️'.repeat(Math.max(0,lives))+'🖤'.repeat(Math.max(0,3-lives)),64,100);
   cx.fillStyle='#fff';cx.font='800 24px Trebuchet MS,sans-serif';cx.textAlign='right';cx.fillText('⭐ '+score,W-14,28);
-  if(combo>1){cx.fillStyle='#fde047';cx.fillText('🔥 x'+combo,W-14,58);}
+  {const left=mode?Math.max(0,60-tsec):tsec;cx.fillStyle=mode&&left<10?'#f87171':'#67e8f9';cx.fillText('⏱ '+(mode?Math.ceil(left)+'s':fm(left)),W-14,58);}
+  if(combo>1){cx.fillStyle='#fde047';cx.fillText('🔥 x'+combo,W-14,88);}
   cx.restore();
 }
 draw();

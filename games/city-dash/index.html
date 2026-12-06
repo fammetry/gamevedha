@@ -92,8 +92,9 @@ function initWorld(){
   bld=[];for(const side of[-1,1])for(let i=0;i<16;i++){const w=rnd(1.2,2.6),h=rnd(1.6,5.2);bld.push({side,z:1+i*3+rnd(0,2),w,h,col:['#312e81','#4c1d95','#1e3a8a','#831843','#134e4a'][ri(0,4)],lit:Array.from({length:60},()=>Math.random()<.5)});}
   sky=Array.from({length:34},(_,i)=>({x:i/34,w:rnd(.02,.05),h:rnd(.03,.12)}));
 }
+let rt=0;const fmT=s=>{s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 function reset(){
-  v=9;dist=0;coins=0;ents=[];lane=0;pl=0;jy=0;jv=0;slide=0;acc=0;gap=8;shake=0;crashT=0;flash=0;pw={shield:0,magnet:0,x2:0};grace=1.6;t=0;initWorld();
+  rt=0;  v=9;dist=0;coins=0;ents=[];lane=0;pl=0;jy=0;jv=0;slide=0;acc=0;gap=8;shake=0;crashT=0;flash=0;pw={shield:0,magnet:0,x2:0};grace=1.6;t=0;initWorld();
 }
 function startRun(){$('menu').classList.add('hidden');$('over').classList.add('hidden');$('game').classList.remove('hidden');rs();reset();state='run';lt=performance.now();msg('Go!',900);if(!looping){looping=true;requestAnimationFrame(loop);}}
 function msg(s,ms){const m=$('msg');m.textContent=s;msgT=ms;}
@@ -123,7 +124,7 @@ function spawn(z){
 const pick3=()=>['shield','magnet','x2'][ri(0,2)];
 /* ---- update ---- */
 function update(dt){
-  t+=dt;if(msgT>0){msgT-=dt*1000;if(msgT<=0)$('msg').textContent='';}
+  t+=dt;if(state==='run')rt+=dt;if(msgT>0){msgT-=dt*1000;if(msgT<=0)$('msg').textContent='';}
   if(state==='crash'){crashT-=dt;shake=Math.max(0,shake-dt*20);if(crashT<=0)finish();return;}
   v=Math.min(23,9+dist*.0022);const step=v*dt;dist+=step;
   pl+=(lane-pl)*Math.min(1,dt*14);
@@ -149,7 +150,7 @@ function update(dt){
     }
   }
   ents=ents.filter(e=>e.z>.15&&!e.hit);
-  $('sc').textContent=(dist|0)+' m';$('cn').textContent='🪙 '+coins;
+  $('sc').textContent=(dist|0)+' m · ⏱ '+fmT(rt);$('cn').textContent='🪙 '+coins;
   const pwh=[];if(pw.shield>0)pwh.push('🛡️'+Math.ceil(pw.shield));if(pw.magnet>0)pwh.push('🧲'+Math.ceil(pw.magnet));if(pw.x2>0)pwh.push('2×'+Math.ceil(pw.x2));
   $('pw').innerHTML=pwh.map(x=>`<span class="pill" style="font-size:14px;padding:3px 10px">${x}</span>`).join('');
   if(flash>0)flash-=dt;if(shake>0)shake=Math.max(0,shake-dt*30);
@@ -158,7 +159,7 @@ function update(dt){
 function crash(){state='crash';crashT=.9;shake=18;sBad();beep(90,.4,'sawtooth',.3,0,40);}
 function finish(){
   state='over';const nb=(dist|0)>best;if(nb){best=dist|0;save('cd_best',best);}total+=coins;save('cd_coins',total);drawSkins();
-  $('oT').textContent=nb?'🏆 New best!':'Crash!';$('oS').textContent=(dist|0)+' m · 🪙 '+coins;$('oM').textContent='Total coins: '+total+(own.length<SK.length?' · next runner unlocks at '+Math.min(...SK.filter((s,i)=>!own.includes(i)).map(s=>s.cost)):'');
+  $('oT').textContent=nb?'🏆 New best!':'Crash!';$('oS').textContent=(dist|0)+' m · 🪙 '+coins+' · ⏱ '+fmT(rt);$('oM').textContent='Total coins: '+total+(own.length<SK.length?' · next runner unlocks at '+Math.min(...SK.filter((s,i)=>!own.includes(i)).map(s=>s.cost)):'');
   $('over').classList.remove('hidden');
 }
 /* ---- drawing ---- */

@@ -57,7 +57,7 @@ a.back{color:#c4b5fd;text-decoration:none;font-weight:700}
   <a class="back" href="../../">← Back to GameVedha</a>
 </div>
 <div id="game" class="screen hidden">
-  <div class="bar"><button class="btn sec" id="quit">✕</button><div class="prog" id="prog"></div><div class="prog" id="sc"></div></div>
+  <div class="bar"><button class="btn sec" id="quit">✕</button><div class="prog" id="prog"></div><div class="prog" id="tm">⏱ 0:00</div><div class="prog" id="sc"></div></div>
   <div class="bee" style="font-size:44px">🐝</div>
   <div class="row"><button class="btn sec" id="hear">🔊 Hear word</button><button class="btn sec" id="hint">💡 Hint</button></div>
   <div id="clue"></div>
@@ -85,13 +85,15 @@ function chips(id,cb,multi){const el=$(id);el.addEventListener('click',e=>{const
 
 
 const WORDS={"easy": "apple|a round red or green fruit;happy|feeling joy;school|where children go to learn;friend|someone you like and trust;water|you drink it, and rivers are full of it;house|a building where a family lives;tiger|a big wild cat with stripes;music|songs and tunes;green|the colour of grass;plant|a living thing that grows in soil;river|water that flows towards the sea;cloud|a white or grey shape in the sky;smile|a happy look on your face;dream|what you see in your head while asleep;night|when it is dark outside;table|you eat your dinner at it;money|coins and notes;story|a tale with a beginning and an end;light|the opposite of dark;horse|an animal you can ride", "y4": "because|gives a reason, like 'I was late ___ I missed the bus';believe|to think something is true;library|a place to borrow books;favourite|the one you like best;different|not the same;important|matters a lot;beautiful|very pretty;enough|as much as you need;thought|what you did with your brain;through|from one side to the other;island|land with water all around;weight|how heavy something is;straight|not bent or curved;bicycle|a two-wheeled ride you pedal;calendar|shows days and months;knowledge|what you know;separate|apart from each other;strength|how strong you are;surprise|something unexpected;promise|a vow to do something;remember|to bring back to mind;special|not ordinary;strange|odd or unusual;question|something you ask;sentence|a group of words that makes sense;imagine|to picture in your mind;interest|wanting to know more;century|one hundred years;exercise|moving to keep fit;medicine|you take it when you are ill;perhaps|maybe;popular|liked by lots of people;height|how tall something is;address|where you live;busy|having lots to do;early|before the usual time;disappear|to vanish;guard|to protect;heart|it pumps blood round your body;group|a number of things together;experiment|a science test;February|the shortest month of the year", "hard": "necessary|needed, you can't do without it;embarrass|to make someone feel awkward;conscience|your inner sense of right and wrong;environment|the world around us;ancient|very, very old;reluctant|unwilling to do something;enormous|huge;sincere|honest, meant truly;vocabulary|all the words you know;reliable|can be trusted;courageous|brave;exaggerate|to make something sound bigger than it is;fascinate|to interest very much;hesitate|to pause before acting;immediate|happening right now;independent|not needing help from others;jealous|wanting what someone else has;mischievous|playfully naughty;parliament|where laws are made;queue|a line of people waiting;rhythm|the beat in music;physical|to do with the body;accommodation|a place to stay;definitely|without any doubt;determined|firmly decided;nuisance|an annoying thing or person"};
+const TM={t:0,s:0,on:false,id:0,el:null,f(s){s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');},get(){return this.on?(Date.now()-this.s)/1000:this.t;},draw(){if(this.el)this.el.textContent='⏱ '+this.f(this.get());},
+  start(el){this.el=el;this.s=Date.now();this.on=true;clearInterval(this.id);this.id=setInterval(()=>this.draw(),250);this.draw();},stop(){if(this.on){this.t=(Date.now()-this.s)/1000;this.on=false;clearInterval(this.id);}this.draw();return this.t;}};
 let level='y4',decoy=0,list=[],idx=0,score=0,tries=0,cur=null,slots=[],tiles=[],missed=[],locked=false,hinted=0;
 chips('lv',v=>level=v);chips('dc',v=>decoy=+v);
 const showBest=()=>{const b=load('sp_best_'+level,0);};
 function speak(w){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(w);u.lang='en-GB';u.rate=.8;const v=speechSynthesis.getVoices().find(x=>/en-GB/i.test(x.lang));if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){}}
 function parse(s){return s.split(';').map(x=>{const [w,c]=x.split('|');return {w:w.toLowerCase(),show:w,c};});}
 function start(){
-  list=shuffle(parse(WORDS[level])).slice(0,10);idx=0;score=0;missed=[];$('over').classList.add('hidden');$('menu').classList.add('hidden');$('game').classList.remove('hidden');nextWord();
+  list=shuffle(parse(WORDS[level])).slice(0,10);idx=0;score=0;missed=[];TM.start($('tm'));$('over').classList.add('hidden');$('menu').classList.add('hidden');$('game').classList.remove('hidden');nextWord();
 }
 function nextWord(){
   if(idx>=list.length)return finish();
@@ -137,14 +139,15 @@ $('hint').onclick=()=>{ // place the next correct letter
   const want=cur.w[slots.length],k=tiles.findIndex(t=>!t.used&&t.c===want);if(k>=0){hinted++;add(k);}
 };
 function finish(){
+  const secs=TM.stop();
   const best=load('sp_best_'+level,0),nb=score>best;if(nb)save('sp_best_'+level,score);sWin();
   $('oT').textContent=score>=90?'🏆 Spelling champion!':score>=60?'🌟 Great spelling!':'👏 Nice try!';
-  $('oS').textContent='🍯 '+score+' honey points'+(nb?' (new best!)':'');
+  $('oS').textContent='🍯 '+score+' honey points · ⏱ '+TM.f(secs)+(nb?' (new best!)':'');
   $('oM').innerHTML=missed.length?'<b>Practise these:</b><br>'+missed.join(', '):'You spelled every word!';
   $('over').classList.remove('hidden');
 }
 $('go').onclick=start;$('again').onclick=start;
-$('quit').onclick=()=>{try{speechSynthesis.cancel();}catch(e){}$('game').classList.add('hidden');$('menu').classList.remove('hidden');};
+$('quit').onclick=()=>{TM.stop();try{speechSynthesis.cancel();}catch(e){}$('game').classList.add('hidden');$('menu').classList.remove('hidden');};
 $('oMenu').onclick=()=>{$('over').classList.add('hidden');$('quit').onclick();};
 window.__s={get cur(){return cur;},add,get tiles(){return tiles;}};
 

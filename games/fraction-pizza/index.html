@@ -52,7 +52,7 @@ a.back{color:#c4b5fd;text-decoration:none;font-weight:700}
   <a class="back" href="../../">← Back to GameVedha</a>
 </div>
 <div id="game" class="screen hidden">
-  <div class="bar"><button class="btn sec" id="quit">✕</button><div id="prog"></div><div id="sc"></div></div>
+  <div class="bar"><button class="btn sec" id="quit">✕</button><div id="prog"></div><div id="tm" style="color:#67e8f9">⏱ 0:00</div><div id="sc"></div></div>
   <div id="q"></div><div id="area"></div><div id="fb"></div><div id="opts"></div>
 </div>
 <div id="over" class="ov hidden"><div class="dlg"><h2 id="oT"></h2><div id="oS" style="font-size:22px;font-weight:800"></div><div id="oM" style="opacity:.9;font-size:15px"></div><button class="btn" id="again">Play again</button><button class="btn sec" id="oMenu">Menu</button></div></div>
@@ -111,7 +111,9 @@ function genQ(){
   let guard=0;while(opts.size<4&&guard++<50){const nn=pick(ds.filter(d=>d>=2)),kk=ri(1,nn-1);if(kk*pr[1]!==pr[0]*nn)opts.add(kk+'/'+nn);}
   return{type:'equiv',k:pr[0],n:pr[1],opts:shuffle([...opts]),ans:pr[2]+'/'+pr[3],text:`Which fraction is equal to ${frac(pr[0],pr[1])}?`};
 }
-function start(){qn=0;score=0;wrong=[];$('over').classList.add('hidden');$('menu').classList.add('hidden');$('game').classList.remove('hidden');next();}
+const TM={t:0,s:0,on:false,id:0,el:null,f(s){s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');},get(){return this.on?(Date.now()-this.s)/1000:this.t;},draw(){if(this.el)this.el.textContent='⏱ '+this.f(this.get());},
+  start(el){this.el=el;this.s=Date.now();this.on=true;clearInterval(this.id);this.id=setInterval(()=>this.draw(),250);this.draw();},stop(){if(this.on){this.t=(Date.now()-this.s)/1000;this.on=false;clearInterval(this.id);}this.draw();return this.t;}};
+function start(){TM.start($('tm'));qn=0;score=0;wrong=[];$('over').classList.add('hidden');$('menu').classList.add('hidden');$('game').classList.remove('hidden');next();}
 function next(){
   if(qn>=10)return finish();
   cur=genQ();qn++;sel=new Set();locked=false;$('prog').textContent='Question '+qn+' / 10';$('sc').textContent='⭐ '+score;$('fb').textContent='';
@@ -140,14 +142,15 @@ function answer(ok,why){
   setTimeout(next,ok?1300:2600);
 }
 function finish(){
+  const secs=TM.stop();
   const best=load('fp_best',0),nb=score>best;if(nb)save('fp_best',score);sWin();
   $('oT').textContent=score>=90?'🏆 Pizza master!':score>=60?'🌟 Great job!':'🍕 Keep practising!';
-  $('oS').textContent='⭐ '+score+' / 100'+(nb?' (new best!)':'');
+  $('oS').textContent='⭐ '+score+' / 100 · ⏱ '+TM.f(secs)+(nb?' (new best!)':'');
   $('oM').innerHTML=wrong.length?'Tricky ones:<br>'+wrong.slice(0,5).join('<br>'):'Every answer right!';
   $('over').classList.remove('hidden');
 }
 $('go').onclick=start;$('again').onclick=start;
-$('quit').onclick=()=>{locked=true;$('game').classList.add('hidden');$('menu').classList.remove('hidden');};
+$('quit').onclick=()=>{TM.stop();locked=true;$('game').classList.add('hidden');$('menu').classList.remove('hidden');};
 $('oMenu').onclick=()=>{$('over').classList.add('hidden');$('quit').onclick();};
 window.__f={get cur(){return cur;},genQ};
 

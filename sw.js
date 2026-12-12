@@ -1,5 +1,5 @@
 // GameVedha service worker. Bump VERSION on every release so installed copies update.
-const VERSION = '1.3.2';
+const VERSION = '1.4.0';
 const CACHE='gamevedha-'+VERSION;
 const SHELL=['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png','lib/three.min.js','lib/avatars3d.js','games/ano-quest/','games/ultra-shoot/','games/pokepal-quest/','games/turbo-racers/','games/city-dash/','games/chess/','games/times-table/','games/spelling/','games/word-wizard/','games/fraction-pizza/'];
 self.addEventListener('install',e=>{ e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL))); });

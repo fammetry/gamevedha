@@ -313,4 +313,5 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=true;if(['arr
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 for(const [id,k] of [['bl','l'],['br','r'],['bj','j'],['bf','f']]){const el=$(id),on=e=>{e.preventDefault();touch[k]=1;el.classList.add('on');},off=()=>{touch[k]=0;el.classList.remove('on');};el.addEventListener('pointerdown',on);el.addEventListener('pointerup',off);el.addEventListener('pointerleave',off);el.addEventListener('pointercancel',off);}
 window.__u={get pl(){return pl;},get boss(){return boss;},get foes(){return foes;},get state(){return state;},get LEN(){return LEN;},start,keys,finish};
-</script></body></html>
+</script><script src="../../lib/exit.js"></script>
+</body></html>

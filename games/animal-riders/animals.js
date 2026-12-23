@@ -64,7 +64,7 @@ const texCache={};
 function fur(c,cB,pat,pc,seed){const key=[c,cB,pat,pc].join('|');if(texCache[key])return texCache[key];
   const cv=document.createElement('canvas');cv.width=128;cv.height=256;const x=cv.getContext('2d'),g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,cB||c);g.addColorStop(.45,cB||c);g.addColorStop(.6,c);g.addColorStop(1,c);x.fillStyle=g;x.fillRect(0,0,128,256);
   let h=hash(key);const r=()=>{h=Math.imul(h^(h>>>15),2246822507)>>>0;return(h%10000)/10000;};
-  for(let i=0;i<1400;i++){x.fillStyle=r()<.5?'rgba(0,0,0,.07)':'rgba(255,255,255,.08)';x.fillRect(r()*128,r()*256,1.5,3+r()*4);}
+  for(let i=0;i<2600;i++){x.fillStyle=r()<.5?'rgba(0,0,0,.06)':'rgba(255,255,255,.07)';x.fillRect(r()*128,r()*256,1,3+r()*5);}
   x.fillStyle=pc;x.strokeStyle=pc;
   if(pat==='stripes'){for(let y=6;y<256;y+=17){x.beginPath();x.moveTo(0,y);for(let u=0;u<=128;u+=16)x.lineTo(u,y+Math.sin(u*.12+y)*4);x.lineTo(128,y+6);for(let u=128;u>=0;u-=16)x.lineTo(u,y+6+Math.sin(u*.1+y*2)*3);x.fill();}}
   else if(pat==='spots'){for(let i=0;i<70;i++){x.beginPath();x.ellipse(r()*128,r()*256,2.5+r()*3.5,2.5+r()*4,r()*3,0,7);x.fill();}}
@@ -94,11 +94,11 @@ function buildAnimal(d){const g=new T.Group(),inner=new T.Group();inner.scale.se
   const nk=mesh(torso,new T.CylinderGeometry(rb*.42,rb*.62,nl+rb*.4,12),bodyM);nk.position.copy(p0).addScaledVector(dir,nl/2-rb*.1);nk.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir);
   const head=new T.Group();head.position.copy(p1);head.rotation.x=(d.biped?-.85:0)-d.neck*.25;torso.add(head);u.head=head;const hr=.36*d.head,sl=d.snout*.62;
   sph(head,hr,headM,0,0,0,1,1,1.12);
-  const snz=.85+sl*1.5,sn=sph(head,hr*.6,d.beak?M('#f4a62a',.5):M(d.headC?d.headC:d.c2),0,-hr*.2,-hr*.6-sl*.3,d.beak?.6:.95,d.beak?.45:.78,snz);const tipZ=-hr*.6-sl*.3-hr*.6*snz*.92;
+  const snz=.85+sl*1.5,muzC='#'+new T.Color(d.c).lerp(new T.Color(d.c2),.45).getHexString(),sn=sph(head,hr*.6,d.beak?M('#f4a62a',.5):M(d.headC?d.headC:muzC),0,-hr*.2,-hr*.6-sl*.3,d.beak?.6:.95,d.beak?.45:.78,snz);const tipZ=-hr*.6-sl*.3-hr*.6*snz*.92;
   if(!d.beak)sph(head,hr*.2,dark,0,-hr*.12,tipZ,1.2,.8,.6);
   if(d.teeth){for(let i=-2;i<=2;i++)cone(head,hr*.07,hr*.22,white,i*hr*.16,-hr*.55,tipZ*.75).rotation.x=Math.PI;}
-  const er=hr*(d.bigEyes?.34:.2),ey=d.bigEyes?hr*.75:hr*.28,ex=hr*(d.bigEyes?.55:.62);
-  for(const s of[-1,1]){sph(head,er,white,s*ex,ey,-hr*.62);sph(head,er*.62,M('#2a1a0a',.2),s*ex*1.04,ey,-hr*.62-er*.55);sph(head,er*.22,white,s*ex*1.04-er*.2,ey+er*.3,-hr*.62-er*.98);
+  const er=hr*(d.bigEyes?.34:.15),ey=d.bigEyes?hr*.75:hr*.3,ex=hr*(d.bigEyes?.55:.7),eyeM=new T.MeshStandardMaterial({color:'#140c06',roughness:.08,metalness:.3});
+  for(const s of[-1,1]){if(d.bigEyes){sph(head,er,white,s*ex,ey,-hr*.62);sph(head,er*.62,eyeM,s*ex*1.04,ey,-hr*.62-er*.55);}else{sph(head,er*1.25,M('#'+new T.Color(d.headC||d.c).multiplyScalar(.6).getHexString()),s*ex*.97,ey,-hr*.52,.6,1,1);sph(head,er,eyeM,s*ex,ey,-hr*.55);sph(head,er*.25,new T.MeshBasicMaterial({color:'#fff'}),s*ex*1.08,ey+er*.4,-hr*.55-er*.75);}
     if(d.pat==='panda'&&!d.fused)sph(head,er*1.9,dark,s*ex*.98,ey-er*.2,-hr*.5,1,1.2,.5);
     const ec=d.ear==='roundDark'?dark:(d.headC?M(d.headC):frontM);
     if(d.ear==='point'){const e=cone(head,hr*.3,hr*.75,ec,s*hr*.55,hr*.95,hr*.1);e.rotation.z=-s*.25;cone(head,hr*.16,hr*.5,M(d.c2),s*hr*.55,hr*.93,hr*.02).rotation.z=-s*.25;}
@@ -141,7 +141,7 @@ function buildRider(girl,shirt,skin,hair){const g=new T.Group(),sk=M(skin||'#f0c
   const torso=mesh(g,new T.CapsuleGeometry(.2,.34,6,12),sh,0,.5,0);torso.rotation.x=-.18;torso.scale.set(1.1,1,.8);
   for(const s of[-1,1]){const leg=mesh(g,new T.CapsuleGeometry(.09,.42,4,8),pn,s*.3,.12,-.08);leg.rotation.set(-.5,0,s*.75);sph(g,.1,M('#5d4037',.6),s*.47,-.12,-.22,1,.8,1.6);
     const arm=mesh(g,new T.CapsuleGeometry(.065,.36,4,8),sh,s*.25,.58,-.26);arm.rotation.set(-1.15,0,-s*.25);sph(g,.07,sk,s*.2,.44,-.45);}
-  cyl(g,.07,.1,sk,0,.83,-.05);const head=new T.Group();head.position.set(0,1.03,-.07);g.add(head);u.head=head;sph(head,.2,sk,0,0,0,1,1.08,1);
+  cyl(g,.07,.1,sk,0,.83,-.05);const head=new T.Group();head.position.set(0,1.03,-.07);g.add(head);u.head=head;head.scale.setScalar(.9);sph(head,.2,sk,0,0,0,1,1.08,1);
   for(const s of[-1,1]){sph(head,.045,M('#fff',.3),s*.075,.02,-.172,1,1.15,.6);sph(head,.028,M(girl?'#3f6b3a':'#4a2c17',.3),s*.076,.02,-.195);sph(head,.013,M('#000',.2),s*.076,.02,-.213);sph(head,.008,new T.MeshBasicMaterial({color:'#fff'}),s*.07,.034,-.222);
     const b=mesh(head,new T.BoxGeometry(.075,.014,.014),hm,s*.075,.085,-.185);b.rotation.z=-s*.12;sph(head,.045,sk,s*.2,0,0,.5,1.1,.8);sph(head,.03,M('#f48fb1',.8),s*.12,-.06,-.15,1,.6,.4);}
   sph(head,.028,sk,0,-.025,-.2,1,1,1.2);const mo=mesh(head,new T.TorusGeometry(.05,.009,6,14,Math.PI),M(girl?'#d81b60':'#9f4a3a',.5),0,-.075,-.175);mo.rotation.z=Math.PI;

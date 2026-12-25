@@ -36,14 +36,14 @@ h2{margin:0;font-size:22px;color:#fde047}
 #hot span{position:absolute;right:3px;bottom:1px;font-size:12px;text-shadow:0 1px 2px #000}
 .tb{position:absolute;width:68px;height:68px;border-radius:50%;border:3px solid #fff9;background:#0007;color:#fff;font:800 12px inherit;pointer-events:auto;touch-action:none}
 .tb.on{background:#7c3aedcc;border-color:#fde047}
-#tJ{right:16px;bottom:84px}#tB{right:96px;bottom:84px}#tP{right:176px;bottom:84px}#tM{right:16px;bottom:164px}#tG{right:96px;bottom:164px}
+#tJ{right:16px;bottom:84px}#tB{right:96px;bottom:84px}#tP{right:176px;bottom:84px}#tM{right:16px;bottom:164px}#tG{right:96px;bottom:164px}#tI{right:176px;bottom:164px}
 #joy{position:absolute;left:66px;bottom:84px;width:130px;height:130px;border-radius:50%;border:3px solid #fff6;background:#0004;pointer-events:auto;touch-action:none}#joy i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:#fff8}
 .notouch .tb,.notouch #joy{display:none}
 #panel{width:min(760px,100%);display:flex;flex-direction:column;gap:10px;align-items:center}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;width:100%}
 .cardb{border:2px solid #6d28d9;border-radius:14px;background:#1e1038;padding:8px;display:flex;gap:8px;align-items:center;text-align:left;color:#fff;font:inherit;cursor:pointer}
 .cardb:disabled{opacity:.45;cursor:not-allowed}.cardb.sel{border-color:#fde047;background:#4c1d95}
-.cardb img{width:64px;height:64px;border-radius:10px;background:#2e1065;flex:none}.cardb b{display:block;font-size:15px}.cardb small{display:block;color:#ddd6fe;font-size:12px;line-height:1.35}
+.cardb canvas{width:48px;height:48px;image-rendering:pixelated;border-radius:8px;flex:none}.cardb img{width:64px;height:64px;border-radius:10px;background:#2e1065;flex:none}.cardb b{display:block;font-size:15px}.cardb small{display:block;color:#ddd6fe;font-size:12px;line-height:1.35}
 .ing{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;font-weight:800;font-size:14px}.ing span{background:#000a;border-radius:10px;padding:4px 10px}
 </style>
 </head>
@@ -52,11 +52,11 @@ h2{margin:0;font-size:22px;color:#fde047}
 <div id="hud" class="hid">
   <div id="tl"><span id="hearts"></span><br>Machine <span class="barw"><i id="mbar"></i></span><br><span id="stat"></span></div>
   <div id="tc"><span id="wave"></span></div>
-  <div id="tr"><button class="ib" id="bView">View</button><button class="ib" id="bPause" aria-label="Pause">❚❚</button><button class="ib" id="bSnd" aria-label="Sound">🔊</button></div>
+  <div id="tr"><button class="ib" id="bBag">🎒 Bag</button><button class="ib" id="bView">View</button><button class="ib" id="bPause" aria-label="Pause">❚❚</button><button class="ib" id="bSnd" aria-label="Sound">🔊</button></div>
   <div id="msg"></div><div id="cross"></div>
   <div id="hot"></div>
   <div id="joy"><i></i></div>
-  <button class="tb" id="tP">PLACE</button><button class="tb on" id="tB">BREAK</button><button class="tb" id="tJ">JUMP</button><button class="tb" id="tM">MACHINE</button><button class="tb" id="tG">BEASTS</button>
+  <button class="tb" id="tP">PLACE</button><button class="tb on" id="tB">BREAK</button><button class="tb" id="tJ">JUMP</button><button class="tb" id="tM">MACHINE</button><button class="tb" id="tG">BEASTS</button><button class="tb" id="tI">BAG</button>
 </div>
 <div class="ov" id="menu">
   <h1>MAD</h1>
@@ -67,6 +67,7 @@ h2{margin:0;font-size:22px;color:#fde047}
 </div>
 <div class="ov hid" id="pause"><h1 style="font-size:54px">PAUSED</h1><button class="big" id="bRes">RESUME</button><button class="sec" id="bQuit">Save and quit to menu</button></div>
 <div class="ov hid" id="mach"><div id="panel"></div></div>
+<div class="ov hid" id="bag"><div id="bagP" style="width:min(760px,100%);display:flex;flex-direction:column;gap:10px;align-items:center"></div></div>
 <div class="ov hid" id="end"><h1 id="eT" style="font-size:54px"></h1><div class="sub" id="eS" style="font-size:18px"></div><button class="big" id="bAgain">NEW WORLD</button><button class="sec" id="bMenu">Menu</button></div>
 <script src="../../lib/three.min.js"></script>
 <script>
@@ -257,7 +258,7 @@ const fmt=s=>Math.floor(s/60)+':'+(Math.floor(s%60)<10?'0':'')+Math.floor(s%60);
 function hud(){$('hearts').textContent='♥'.repeat(Math.max(0,P.hp))+'♡'.repeat(Math.max(0,10-P.hp));$('mbar').style.width=Math.max(0,machHP)+'%';$('mbar').style.background=machHP<35?'#ef4444':'#22d3ee';const mine=ents.filter(e=>!e.mad).length;
   $('stat').textContent='Beasts '+mine+'/8 ('+(follow?'following':'guarding')+') · Made '+made;$('wave').innerHTML='Next attack '+fmt(waveT)+' · Wave '+wave+' · Lairs left '+lairs.filter(l=>l.alive).length+(Math.hypot(P.x-32.5,P.z-32.5)<6?'<br><span style="color:#67e8f9">'+(touchMode?'Tap MACHINE':'Press E')+' to use the Beast Machine</span>':'');
   $('cross').style.display=view==='fp'?'block':'none';}
-function hotbar(){const h=$('hot');h.innerHTML='';const items=HOT.filter(id=>inv[id]>0).slice(0,8);if(!items.includes(selId)&&items.length)selId=items[0];items.forEach((id,i)=>{const b=document.createElement('button');b.className=id===selId?'on':'';b.title=BL[id][0];b.setAttribute('aria-label',BL[id][0]);b.appendChild(tileIcon(id));const s=document.createElement('span');s.textContent=inv[id];b.appendChild(s);b.onclick=()=>{selId=id;hotbar();};h.appendChild(b);});h.dataset.items=items.join(',');}
+function hotbar(){const h=$('hot');h.innerHTML='';let items=HOT.filter(id=>inv[id]>0);if(!items.includes(selId)&&items.length)selId=items[0];if(items.indexOf(selId)>=8)items=[selId].concat(items.filter(id=>id!==selId));items=items.slice(0,8);items.forEach((id,i)=>{const b=document.createElement('button');b.className=id===selId?'on':'';b.title=BL[id][0];b.setAttribute('aria-label',BL[id][0]);b.appendChild(tileIcon(id));const s=document.createElement('span');s.textContent=inv[id];b.appendChild(s);b.onclick=()=>{selId=id;hotbar();};h.appendChild(b);});h.dataset.items=items.join(',');}
 /* ---------- machine panel ---------- */
 let pr=null,sel=[];const prS=new T.Scene(),prC=new T.PerspectiveCamera(30,1,.1,30);prS.add(new T.HemisphereLight(0xffffff,0x554466,2.2));{const d=new T.DirectionalLight(0xffffff,1.5);d.position.set(2,4,3);prS.add(d);}const icons={};
 function icon(def,mad){const k=def.n+(mad?'m':'');if(icons[k])return icons[k];try{if(!pr){pr=new T.WebGLRenderer({alpha:true,antialias:true});pr.setSize(128,128,false);}}catch(e){return'';}while(prS.children.length>2)prS.remove(prS.children[2]);const g=buildBeast(def,mad);g.remove(g.children[2],g.children[1]);g.rotation.y=Math.PI+.8;prS.add(g);const h=g.userData.h;prC.position.set(0,h*.75,h*2.6+1.6);prC.lookAt(0,h*.48,0);pr.render(prS,prC);return icons[k]=pr.domElement.toDataURL();}
@@ -271,6 +272,12 @@ function panel(){const mine=ents.filter(e=>!e.mad),p=$('panel');let h='<h2>THE B
   p.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{const e=mine[+b.dataset.pick];if(sel.includes(e))sel=sel.filter(q=>q!==e);else{sel.push(e);if(sel.length>2)sel.shift();}panel();});
   $('bFuse').onclick=()=>{if(!canF)return;const d=fuseDef(sel[0].def,sel[1].def),x=sel[0].x,z=sel[0].z;for(const e of sel){scene.remove(e.g);ents.splice(ents.indexOf(e),1);}spawnEnt(d,false,x,z);made++;sel=[];burst(x,MC.y+2,z,30,['#c084fc','#fde047','#22d3ee'],7);beep(523,.15,'triangle',.2);beep(784,.15,'triangle',.2,0,.12);beep(1047,.3,'triangle',.2,0,.24);panel();};
   $('bHeal').onclick=()=>{inv[5]-=2;for(const e of mine)e.hp=e.max;hotbar();panel();};$('bRep').onclick=()=>{inv[3]-=4;machHP=Math.min(100,machHP+25);hotbar();panel();};$('bClose').onclick=closeMach;}
+function openBag(){if(state!=='play')return;state='bag';if(document.pointerLockElement)document.exitPointerLock();$('bag').classList.remove('hid');bagPanel();}
+function closeBag(){$('bag').classList.add('hid');state='play';last=performance.now();}
+function bagPanel(){const p=$('bagP'),ING={8:'Makes a Blazehound',9:'Makes a Frostyeti',10:'Makes a Stormwing',5:'Makes a Mossback, heals beasts',3:'Makes a Rockgolem, repairs the Machine',7:'Makes a Dreamdrake'},have=HOT.filter(id=>inv[id]>0),total=have.reduce((a,id)=>a+inv[id],0);
+  p.innerHTML='<h2>🎒 INVENTORY</h2><div class="sub" style="font-size:13px">'+(have.length?'You are carrying '+total+' blocks. Tap one to hold it, then place it in the world.':'Your bag is empty. Break blocks to collect them!')+'</div><div class="grid" id="bagG"></div><div class="sub" style="font-size:13px">Beasts: '+ents.filter(e=>!e.mad).length+'/8 · Beasts made: '+made+' · Machine health: '+Math.max(0,Math.round(machHP))+'%</div><button class="sec" id="bBagX">Close</button>';
+  const g=p.querySelector('#bagG');have.forEach(id=>{const b=document.createElement('button');b.className='cardb'+(id===selId?' sel':'');const ic=tileIcon(id);b.appendChild(ic);const sp=document.createElement('span');sp.innerHTML='<b>'+BL[id][0]+' × '+inv[id]+'</b><small>'+(ING[id]||'Building block')+(id===selId?'<br>✔ In your hand':'')+'</small>';b.appendChild(sp);b.onclick=()=>{selId=id;hotbar();bagPanel();};g.appendChild(b);});
+  $('bBagX').onclick=closeBag;}
 function closeMach(){$('mach').classList.add('hid');state='play';last=performance.now();save();}
 /* ---------- save ---------- */
 function save(){if(!P||state==='menu'||state==='end')return;try{let s='';for(let i=0;i<W.length;i+=8192)s+=String.fromCharCode.apply(null,W.subarray(i,i+8192));localStorage.setItem('mad_world',btoa(s));
@@ -279,14 +286,14 @@ function load(){try{const j=JSON.parse(localStorage.getItem('mad_save')||'null')
   Object.assign(P,j.P);inv=j.inv;selId=j.selId;machHP=j.machHP;wave=j.wave;waveT=Math.max(30,j.waveT);made=j.made;playT=j.playT;follow=j.follow;view=j.view||'fp';j.lairs.forEach((a,i)=>{lairs[i].alive=a;if(!a)scene.remove(lairs[i].beam);});j.beasts.forEach((b,i)=>{const e=spawnEnt(b.def,false,32.5+Math.cos(i)*3,32.5+Math.sin(i)*3);e.hp=b.hp;});return true;}catch(e){return false;}}
 function finish(win){state='end';if(document.pointerLockElement)document.exitPointerLock();localStorage.removeItem('mad_save');localStorage.removeItem('mad_world');$('hud').classList.add('hid');$('end').classList.remove('hid');$('eT').textContent=win?'DREAM WORLD IS SAFE!':'THE MACHINE IS BROKEN!';
   $('eS').innerHTML=(win?"You destroyed all three of Professor Madstein's lairs.":'The mad beasts smashed the Beast Machine. Build stronger walls and make more beasts next time!')+'<br>Beasts made: '+made+' · Waves survived: '+wave+' · Time: '+fmt(playT);if(win){beep(523,.15,'triangle',.2);beep(659,.15,'triangle',.2,0,.15);beep(784,.15,'triangle',.2,0,.3);beep(1047,.4,'triangle',.2,0,.45);}else beep(200,.6,'sawtooth',.15,60);}
-function menu(){state='menu';if(document.pointerLockElement)document.exitPointerLock();$('hud').classList.add('hid');$('end').classList.add('hid');$('pause').classList.add('hid');$('mach').classList.add('hid');$('menu').classList.remove('hid');$('bCont').classList.toggle('hid',!localStorage.getItem('mad_save'));
-  $('how').innerHTML=touchMode?'<b>Move</b> with the stick · <b>Look</b> by dragging the right side · Choose <b>BREAK</b> or <b>PLACE</b>, then hold the screen (or tap a block in the top view) · <b>MACHINE</b> opens the Beast Machine when you stand next to it · <b>BEASTS</b> switches follow / guard · <b>View</b> switches first-person and top view':'<b>Move</b> WASD · <b>Look</b> mouse (click the game first) · <b>Jump</b> Space · <b>Break / attack</b> hold left click · <b>Place</b> right click · <b>Pick block</b> 1 to 8 · <b>Beast Machine</b> E (stand next to it) · <b>Beasts follow / guard</b> G · <b>Switch view</b> V · <b>Pause</b> P';}
+function menu(){state='menu';if(document.pointerLockElement)document.exitPointerLock();$('hud').classList.add('hid');$('end').classList.add('hid');$('pause').classList.add('hid');$('mach').classList.add('hid');$('bag').classList.add('hid');$('menu').classList.remove('hid');$('bCont').classList.toggle('hid',!localStorage.getItem('mad_save'));
+  $('how').innerHTML=touchMode?'<b>Move</b> with the stick · <b>Look</b> by dragging the right side · Choose <b>BREAK</b> or <b>PLACE</b>, then hold the screen (or tap a block in the top view) · <b>BAG</b> opens your Inventory · <b>MACHINE</b> opens the Beast Machine when you stand next to it · <b>BEASTS</b> switches follow / guard · <b>View</b> switches first-person and top view':'<b>Move</b> WASD · <b>Look</b> mouse (click the game first) · <b>Jump</b> Space · <b>Break / attack</b> hold left click · <b>Place</b> right click · <b>Pick block</b> 1 to 8 · <b>Inventory</b> I · <b>Beast Machine</b> E (stand next to it) · <b>Beasts follow / guard</b> G · <b>Switch view</b> V · <b>Pause</b> P';}
 /* ---------- input ---------- */
 function toggleView(){view=view==='fp'?'td':'fp';if(view==='td'&&document.pointerLockElement)document.exitPointerLock();msg(view==='fp'?'First-person view':'Top view: click a block near you to break it',2);}
 function toggleFollow(){follow=!follow;msg(follow?'Beasts will follow you':'Beasts will guard the Machine',2);}
 function togglePause(){if(state==='play'){state='pause';if(document.pointerLockElement)document.exitPointerLock();save();$('pause').classList.remove('hid');}else if(state==='pause'){state='play';$('pause').classList.add('hid');last=performance.now();}}
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=1;if(state==='mach'){if(k==='e'||k==='escape')closeMach();return;}if(state!=='play'){if(k==='p'&&state==='pause')togglePause();return;}
-  if(k===' '||k.startsWith('arrow'))e.preventDefault();if(k==='e')openMach();else if(k==='g')toggleFollow();else if(k==='v')toggleView();else if(k==='p')togglePause();else if(k>='1'&&k<='8'){const it=($('hot').dataset.items||'').split(',').filter(Boolean);if(it[+k-1]){selId=+it[+k-1];hotbar();}}});
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=1;if(state==='mach'){if(k==='e'||k==='escape')closeMach();return;}if(state==='bag'){if(k==='i'||k==='escape'||k==='b')closeBag();return;}if(state!=='play'){if(k==='p'&&state==='pause')togglePause();return;}
+  if(k===' '||k.startsWith('arrow'))e.preventDefault();if(k==='e')openMach();else if(k==='i'||k==='b')openBag();else if(k==='g')toggleFollow();else if(k==='v')toggleView();else if(k==='p')togglePause();else if(k>='1'&&k<='8'){const it=($('hot').dataset.items||'').split(',').filter(Boolean);if(it[+k-1]){selId=+it[+k-1];hotbar();}}});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0;});addEventListener('blur',()=>{for(const k in keys)keys[k]=0;mouse.l=mouse.r=0;});
 const cv=$('gl');cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('mousedown',e=>{if(state!=='play'||touchMode)return;if(view==='fp'&&!document.pointerLockElement){cv.requestPointerLock&&cv.requestPointerLock();return;}if(e.button===0)mouse.l=1;if(e.button===2)mouse.r=1;});
@@ -301,17 +308,17 @@ const tEnd=e=>{for(const t of e.changedTouches)if(t.identifier===lookId){lookId=
 {const j=$('joy'),k=j.firstElementChild,mv=e=>{const r=j.getBoundingClientRect(),dx=(e.clientX-r.left-r.width/2)/(r.width/2),dy=(e.clientY-r.top-r.height/2)/(r.height/2),l=Math.hypot(dx,dy)||1,c=Math.min(1,l);joy.x=dx/l*c;joy.y=dy/l*c;k.style.transform='translate('+joy.x*38+'px,'+joy.y*38+'px)';};
  j.addEventListener('pointerdown',e=>{e.preventDefault();j.setPointerCapture(e.pointerId);mv(e);});j.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch')mv(e);});for(const ev of['pointerup','pointercancel','lostpointercapture'])j.addEventListener(ev,()=>{joy.x=joy.y=0;k.style.transform='';});}
 const hold=(id,k)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=1;});for(const ev of['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,()=>{keys[k]=0;});};hold('tJ','jump');
-const setTool=t=>{tool=t;$('tB').classList.toggle('on',t==='break');$('tP').classList.toggle('on',t==='place');};$('tB').onclick=()=>setTool('break');$('tP').onclick=()=>setTool('place');$('tM').onclick=openMach;$('tG').onclick=toggleFollow;
+const setTool=t=>{tool=t;$('tB').classList.toggle('on',t==='break');$('tP').classList.toggle('on',t==='place');};$('tB').onclick=()=>setTool('break');$('tP').onclick=()=>setTool('place');$('tM').onclick=openMach;$('tI').onclick=openBag;$('bBag').onclick=openBag;$('tG').onclick=toggleFollow;
 if('ontouchstart'in window||navigator.maxTouchPoints>0){touchMode=true;document.body.classList.remove('notouch');}
 $('bView').onclick=toggleView;$('bPause').onclick=togglePause;$('bRes').onclick=togglePause;$('bQuit').onclick=()=>{save();menu();};$('bMenu').onclick=menu;$('bNew').onclick=()=>{newGame();begin();};$('bAgain').onclick=()=>{newGame();begin();};$('bCont').onclick=()=>{if(load())begin();else{newGame();begin();}};
 $('bSnd').onclick=()=>{mute=!mute;localStorage.setItem('mad_mute',mute?1:0);$('bSnd').textContent=mute?'🔇':'🔊';};$('bSnd').textContent=mute?'🔇':'🔊';
 addEventListener('pagehide',save);
-window.__mad={newGame,begin,step,render,get P(){return P;},get ents(){return ents;},get inv(){return inv;},get state(){return state;},set auto(v){auto=v;},get lairs(){return lairs;},spawnWave,spawnEnt,BEASTS,fuseDef,get machHP(){return machHP;},set machHP(v){machHP=v;},openMach,closeMach,toggleView,keys,mouse,get,setB,hAt,gAt,get lookAt(){return lookAt;},save,load,finish,get wave(){return wave;},set waveT(v){waveT=v;},get made(){return made;},MC,hotbar,get view(){return view;}};
+window.__mad={openBag,closeBag,newGame,begin,step,render,get P(){return P;},get ents(){return ents;},get inv(){return inv;},get state(){return state;},set auto(v){auto=v;},get lairs(){return lairs;},spawnWave,spawnEnt,BEASTS,fuseDef,get machHP(){return machHP;},set machHP(v){machHP=v;},openMach,closeMach,toggleView,keys,mouse,get,setB,hAt,gAt,get lookAt(){return lookAt;},save,load,finish,get wave(){return wave;},set waveT(v){waveT=v;},get made(){return made;},MC,hotbar,get view(){return view;}};
 menu();requestAnimationFrame(loop);
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('../../sw.js').catch(()=>{});
 </script>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
 <script defer src="/_vercel/insights/script.js"></script>
-<script src="../../lib/exit.js"></script>
+<script src="../../lib/exit.js"></script><script src="../../lib/help.js"></script>
 </body>
 </html>

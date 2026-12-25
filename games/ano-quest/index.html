@@ -133,7 +133,7 @@ svg{overflow:visible}
     <button onclick="go('levels')">🗺️ Level Select</button>
     <button onclick="openPets()">🐾 Pets</button>
     <button onclick="openCustom()">🎨 Customize</button>
-    <button onclick="soon('Inventory')">🎒 Inventory</button>
+    <button onclick="openInv()">🎒 Inventory</button>
     <button onclick="soon('Shop')">🪙 Shop</button>
     <button class="small" onclick="go('choose')">Change hero</button>
     <button class="small" onclick="location.href='../../'">🎮 More games at GameVedha</button>
@@ -166,6 +166,19 @@ svg{overflow:visible}
 </section>
 
 
+
+<!-- INVENTORY -->
+<section class="screen" id="inv" style="justify-content:flex-start;gap:12px;padding-top:70px">
+  <h2>🎒 Inventory</h2>
+  <div class="sub" id="invTop"></div>
+  <div class="sub"><b>Outfits</b> · tap one to wear it</div>
+  <div class="pg" id="invOut"></div>
+  <div class="sub"><b>Pets and beasts</b> · tap one to take it with you</div>
+  <div class="pg" id="invPets"></div>
+  <div class="sub"><b>Builder kit</b> · spend the coins you find in a level to build these</div>
+  <div class="pg" id="invKit"></div>
+  <button onclick="go('menu')">← Back</button>
+</section>
 
 <!-- PETS -->
 <section class="screen" id="pets">
@@ -498,6 +511,14 @@ function renderPets(t){document.querySelectorAll('canvas[data-pet]').forEach(el=
   if(!el.offsetParent)return;const cx=el._c||(el._c=el.getContext('2d'));cx.clearRect(0,0,el.width,el.height);
   const k=el.dataset.pet==='cur'?pet:el.dataset.pet;if(k==='none'||!PI(k))return;
   const lock=PETS[k]&&PETS[k].secret&&!pup&&el.closest('.pc');cx.globalAlpha=lock?.35:1;drawPet(cx,k,el.width*.45,el.height-10,+el.dataset.s||1.5,t,1,false,petStage(k));cx.globalAlpha=1})}
+function openInv(){buildInv();go('inv')}
+function buildInv(){const owned=[...Object.keys(PETS).filter(k=>!(PETS[k].secret&&!pup)),...beasts.map(b=>'b:'+b.id)];
+  document.getElementById('invTop').innerHTML='🪙 <b>'+bank+'</b> coin'+(bank===1?'':'s')+' saved · 🐾 <b>'+owned.length+'</b> pet'+(owned.length===1?'':'s')+' · 🦄 <b>'+beasts.length+'</b> beast'+(beasts.length===1?'':'s')+' befriended';
+  const o=document.getElementById('invOut');o.innerHTML='';Object.keys(OUTFITS).forEach(k=>{const [ic,n,d]=OUTFITS[k],el=document.createElement('div');el.className='pc'+(outfit===k?' sel':'');
+    el.innerHTML=`<svg viewBox="0 0 120 150" style="width:70px;height:88px">${heroMarkup(hero,k)}</svg><div>${ic} ${n}</div><small>${outfit===k?'✔ Wearing':'Tap to wear'}</small><small>${d}</small>`;el.onclick=()=>{outfit=k;save();sfx.pet();applyTheme();buildInv()};o.appendChild(el)});
+  const p=document.getElementById('invPets');p.innerHTML='';owned.forEach(k=>{const d=document.createElement('div');d.className='pc'+(pet===k?' sel':'');
+    d.innerHTML=`<canvas width="140" height="110" data-pet="${k}" data-s="1.1"></canvas><div>${petName(k)}</div>${beastOf(k)?'<small>'+beastOf(k).species+'</small>':''}<small>Lv ${petStage(k)}${petStage(k)<3?' · '+(petXp[k]||0)+' XP':' · MAX ⭐'}</small><small>${pet===k?'✔ With you':'Tap to choose'}</small>`;d.onclick=()=>{pet=k;save();sfx.pet();buildInv()};p.appendChild(d)});
+  const kit=document.getElementById('invKit');kit.innerHTML='';[['🧱','Block','block','Stand on it to reach higher'],['🌉','Bridge','bridge','Cross a gap safely'],['🌀','Spring','spring','Bounce up high']].forEach(([ic,n,k,d])=>{const el=document.createElement('div');el.className='pc';el.innerHTML=`<div style="font-size:40px;line-height:1.4">${ic}</div><div>${n}</div><small>Costs ${COST[k]} coins</small><small>${d}</small>`;kit.appendChild(el)});}
 function openPets(){buildPets();go('pets')}
 function buildPets(){const g=document.getElementById('petGrid');g.innerHTML='';
   const list=[...Object.keys(PETS),...beasts.map(b=>'b:'+b.id),'none'];
@@ -913,7 +934,7 @@ function gameFrame(dt,now){{const sec=Math.floor(Gm.t);if(sec!==lastTs){lastTs=s
 requestAnimationFrame(loop);
 applyTheme();
 </script>
-<script src="../../lib/exit.js"></script>
+<script src="../../lib/exit.js"></script><script src="../../lib/help.js"></script>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
 <script defer src="/_vercel/insights/script.js"></script>
 </body>

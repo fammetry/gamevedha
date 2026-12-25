@@ -389,7 +389,7 @@ setup();
 /* test hooks */
 window.__chess={legal,B:()=>B,perft:(d)=>{function p(d){if(d===0)return 1;let n=0;for(const m of legal()){const u=make(m);n+=p(d-1);unmake(u);}return n;}return p(d);},setup,pickMove,make,unmake};
 </script>
-<script src="../../lib/exit.js"></script>
+<script src="../../lib/exit.js"></script><script src="../../lib/help.js"></script>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
 <script defer src="/_vercel/insights/script.js"></script>
 </body>

@@ -1,0 +1,15 @@
+{
+  "name": "Money Matters",
+  "short_name": "Money Matters",
+  "description": "A world cities trading board game for 2 to 4 players, made for TV remotes, tablets and phones.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#082b2a",
+  "theme_color": "#0b3d3a",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}

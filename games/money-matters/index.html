@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Money Matters · GameVedha</title>
+<meta name="theme-color" content="#0b3d3a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#082b2a;color:#fff;font-family:"Trebuchet MS",system-ui,sans-serif;overflow:hidden}
+button,input{font:inherit}
+button{cursor:pointer}
+:focus{outline:none}
+button:focus-visible,input:focus-visible,.kbd button:focus,.kbd input:focus{outline:.45vmin solid #ffe14d;outline-offset:.3vmin;box-shadow:0 0 0 1vmin #ffe14d55;z-index:5;position:relative}
+.hid{display:none!important}
+#game{position:fixed;inset:0;display:flex;gap:1.2vmin;padding:1.2vmin 1.2vmin 1.2vmin 62px}
+#board{--s:min(calc(100vh - 2.4vmin),calc(62vw - 62px));width:var(--s);height:var(--s);flex:none;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);gap:.35vmin;background:#06201f;padding:.5vmin;border-radius:1.4vmin}
+.sp{position:relative;background:#f4efe1;color:#14211f;border-radius:.7vmin;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;font-weight:800;font-size:calc(var(--s)/66);line-height:1.08;border:.4vmin solid transparent}
+.sp .band{width:100%;height:22%;flex:none}.sp .nm{padding:3% 2% 0}.sp .pr{font-weight:700;opacity:.75;font-size:.86em}
+.sp.corner{background:#ffe9a8;justify-content:center;font-size:calc(var(--s)/58)}.sp.card{background:#dff3ff}.sp.tax{background:#ffd9d2}.sp.air{background:#e8e3ff}
+.sp .ic{font-size:1.9em;line-height:1.1}
+.sp .pips{position:absolute;top:2%;left:0;right:0;font-size:.9em;color:#fff;text-shadow:0 1px 2px #000;letter-spacing:.1em}
+.sp .tok{position:absolute;bottom:3%;left:0;right:0;display:flex;justify-content:center;gap:2%}
+.tk{width:calc(var(--s)/36);height:calc(var(--s)/36);border-radius:50%;border:.3vmin solid #fff;box-shadow:0 .2vmin .5vmin #0009;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:calc(var(--s)/62);flex:none}
+.sp.here{box-shadow:0 0 0 .5vmin #ffe14d inset}
+#mid{grid-column:2/8;grid-row:2/8;background:radial-gradient(circle at 50% 35%,#127a70,#0b3d3a);border-radius:1.2vmin;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6vmin;padding:2vmin;text-align:center}
+#mid h1{margin:0;font-size:calc(var(--s)/13);letter-spacing:.04em;color:#ffe14d;text-shadow:0 .5vmin 0 #7a4b00;font-style:italic;line-height:1}
+#mid .tag{font-size:calc(var(--s)/40);color:#c8f5ee;font-weight:700}
+#dice{display:flex;gap:1.6vmin}
+.die{width:calc(var(--s)/9);height:calc(var(--s)/9);background:#fff;color:#14211f;border-radius:1.4vmin;display:flex;align-items:center;justify-content:center;font-size:calc(var(--s)/13);font-weight:800;box-shadow:0 .6vmin 0 #0006}
+#cardv{min-height:calc(var(--s)/7);max-width:92%;font-size:calc(var(--s)/36);font-weight:700;color:#fff;background:#0006;border-radius:1.2vmin;padding:1.2vmin 1.8vmin;line-height:1.3}
+#side{flex:1;min-width:0;display:flex;flex-direction:column;gap:1.2vmin}
+#players{display:grid;grid-template-columns:1fr 1fr;gap:1vmin}
+.pl{background:#0d4a46;border-radius:1.2vmin;padding:1vmin 1.2vmin;display:flex;gap:1vmin;align-items:center;border:.4vmin solid transparent;min-width:0}
+.pl.cur{border-color:#ffe14d;background:#136b64}.pl.out{opacity:.4}
+.pl .tk{width:4.4vmin;height:4.4vmin;font-size:2.2vmin}.pl b{display:block;font-size:2.5vmin;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pl span{font-size:2.3vmin;color:#ffe14d;font-weight:800}.pl small{display:block;font-size:1.8vmin;color:#bfe9e3}
+#act{flex:1;min-height:0;background:#0d4a46;border-radius:1.4vmin;padding:1.6vmin;display:flex;flex-direction:column;gap:1.2vmin;overflow:auto}
+#aT{font-size:3.6vmin;font-weight:800;color:#ffe14d;line-height:1.1}#aX{font-size:2.7vmin;line-height:1.35;color:#eafffb;white-space:pre-line}
+#aB{display:flex;flex-direction:column;gap:1vmin;margin-top:auto}
+.btn{width:100%;min-height:7.4vmin;padding:1vmin 1.6vmin;border-radius:1.4vmin;border:0;background:#ffe14d;color:#3a2600;font-weight:800;font-size:3vmin;box-shadow:0 .6vmin 0 #a8770a;text-align:center}
+.btn.alt{background:#1c8f85;color:#fff;box-shadow:0 .6vmin 0 #0a403c}.btn.warn{background:#ef6a5a;color:#fff;box-shadow:0 .6vmin 0 #8a2c22}.btn:disabled{opacity:.4}
+.btn small{display:block;font-size:.68em;font-weight:700;opacity:.85}
+#log{background:#06201f;border-radius:1.2vmin;padding:1vmin 1.4vmin;font-size:2vmin;line-height:1.4;color:#bfe9e3;height:11.5vmin;overflow:hidden;flex:none}
+.ov{position:fixed;inset:0;z-index:30;background:radial-gradient(circle at 50% 15%,#127a70f2,#061f1ef7 75%);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1.6vmin;padding:3vmin 3vmin 3vmin 66px;overflow:auto;text-align:center}
+.ov h1{margin:0;font-size:clamp(34px,9vmin,96px);color:#ffe14d;text-shadow:0 .6vmin 0 #7a4b00;font-style:italic;letter-spacing:.03em}
+.ov h2{margin:0;font-size:clamp(22px,4.6vmin,48px);color:#ffe14d}
+.ov p{margin:0;font-size:clamp(15px,2.6vmin,26px);max-width:80vw;line-height:1.4;color:#eafffb}
+.rowb{display:flex;gap:1.4vmin;flex-wrap:wrap;justify-content:center}.rowb .btn{width:auto;min-width:22vmin;padding:1vmin 3vmin}#brd .btn{min-width:17vmin}
+.tc{flex:1;min-width:0;display:flex;flex-direction:column;gap:1vmin;background:#0d4a46;border-radius:1.4vmin;padding:1.4vmin}.tc h3{margin:0;font-size:clamp(17px,3.2vmin,34px);color:#ffe14d}.tc>div{display:flex;flex-direction:column;gap:1vmin}.tc .mrow{display:flex;flex-direction:row;align-items:center;gap:1vmin}.mrow .btn{flex:1}.mrow b{flex:1.2;font-size:clamp(15px,2.8vmin,30px)}
+.pr1{display:flex;gap:1.2vmin;align-items:center;justify-content:center;flex-wrap:wrap}.pr1 .tk{width:5.6vmin;height:5.6vmin;font-size:2.8vmin}
+.pr1 input::placeholder{color:#7fb8b0;font-weight:700}.pr1 input{width:30vmin;min-height:7.4vmin;border-radius:1.4vmin;border:.4vmin solid #1c8f85;background:#06201f;color:#fff;font-weight:800;font-size:3vmin;padding:0 1.6vmin;text-align:center}
+.pr1 .btn{width:30vmin}
+table{border-collapse:collapse;font-size:clamp(16px,3.2vmin,32px)}td,th{padding:.8vmin 2vmin;text-align:left}tr.win td{color:#ffe14d;font-weight:800}
+@media (orientation:portrait){html,body{overflow:auto}#game{position:static;flex-direction:column;padding:8px 8px 8px 8px;min-height:100%}#board{--s:calc(100vw - 16px)}#side{padding-left:58px}#act{min-height:40vh}.btn{min-height:52px;font-size:18px}#aT{font-size:22px}#aX{font-size:17px}.pl b{font-size:16px}.pl span{font-size:15px}.pl small{font-size:12px}.pl .tk{width:28px;height:28px;font-size:14px}#log{font-size:13px;height:78px}}
+</style>
+</head>
+<body>
+<div id="game" class="hid">
+  <div id="board"></div>
+  <div id="side"><div id="players"></div><div id="act"><div id="aT"></div><div id="aX"></div><div id="aB"></div></div><div id="log" aria-live="polite"></div></div>
+</div>
+<div class="ov" id="title">
+  <h1>MONEY MATTERS</h1>
+  <p>A trading board game for 2 to 4 players. Pick a board, roll the dice, buy places, upgrade them, trade with each other, collect rent and become the richest traveller!</p>
+  <h2>Board</h2>
+  <div class="rowb" id="brd"></div>
+  <p style="font-weight:800;color:#ffe14d">Add your own places (if you like). They become the most valuable places on the board!</p>
+  <div class="pr1" id="cus"></div>
+  <h2>Players</h2>
+  <div class="rowb" id="cnt"></div>
+  <div id="rows" style="display:flex;flex-direction:column;gap:1.2vmin"></div>
+  <div class="rowb"><button class="btn" id="bStart">START GAME</button><button class="btn alt hid" id="bCont">CONTINUE SAVED GAME</button></div>
+  <p style="font-size:clamp(13px,2.1vmin,20px);opacity:.85">TV remote or keyboard: move with the arrow keys and press Select (Enter). Touch and mouse work too.</p>
+</div>
+<div class="ov hid" id="menu"><h2>MENU</h2><div class="rowb" style="flex-direction:column;align-items:center"><button class="btn" id="mRes">Back to the game</button><button class="btn alt" id="mSnd">Sound: on</button><button class="btn alt" id="mHelp">How to play</button><button class="btn warn" id="mEnd">End game and settle scores</button><button class="btn alt" id="mQuit">Save and go to the title screen</button></div></div>
+<div class="ov hid" id="trade"><h2 id="tT"></h2><div style="display:flex;gap:1.6vmin;width:100%;max-width:170vmin;align-items:flex-start"><div class="tc"><h3 id="tGh"></h3><div id="tG"></div></div><div class="tc"><h3 id="tWh"></h3><div id="tW"></div></div></div><p id="tS"></p><div class="rowb"><button class="btn" id="tOk">Offer this trade</button><button class="btn alt" id="tNo">Cancel</button></div></div>
+<div class="ov hid" id="end"><h1 id="eT" style="font-size:clamp(28px,7vmin,72px)"></h1><table id="eTab"></table><p id="eS"></p><div class="rowb"><button class="btn" id="eNew">NEW GAME</button><a class="btn alt" href="../../" style="text-decoration:none;display:flex;align-items:center;justify-content:center">More games</a></div></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),START_CASH=1500,SALARY=200,COLS=['#e4572e','#2e86de','#27ae60','#9b59b6'],GC=['#8d6e63','#26c6da','#f06292','#ff9800','#ef5350','#fdd835','#43a047','#3f51b5'];
+let LV=['','Guesthouse','Hotel','Resort','Tower'];
+const THEMES={
+ world:{n:'World',tag:'World Cities Tour',cur:'$',port:'airport',ic:'✈',lv:['','Guesthouse','Hotel','Resort','Tower'],c:['Cairo','Nairobi','Lima','Rio','Hyderabad','Mumbai','Istanbul','Rome','Sydney','Singapore','Paris','London','Dubai','New York','Shanghai','Tokyo'],a:['Sunrise Airport','Harbour Airport','Summit Airport','Starlight Airport']},
+ uk:{n:'UK',tag:'Tour of the United Kingdom',cur:'£',port:'airport',ic:'✈',lv:['','B&B','Hotel','Grand Hotel','Tower'],c:['Blackpool','Hull','Cardiff','Belfast','Liverpool','Newcastle','Leeds','Birmingham','Glasgow','Bristol','Manchester','Edinburgh','Oxford','Cambridge','Windsor','London'],a:['Thames Airport','Pennine Airport','Severn Airport','Highland Airport']},
+ us:{n:'USA',tag:'Coast to Coast USA',cur:'$',port:'airport',ic:'✈',lv:['','Motel','Hotel','Resort','Skyscraper'],c:['Memphis','Detroit','Denver','Phoenix','Houston','Atlanta','Seattle','Boston','Miami','Las Vegas','Chicago','Washington DC','San Francisco','Los Angeles','Honolulu','New York'],a:['Liberty Airport','Lone Star Airport','Sunshine Airport','Golden Coast Airport']},
+ india:{n:'India',tag:'Bharat Yatra',cur:'₹',port:'railway station',ic:'🚆',lv:['','Lodge','Hotel','Palace Hotel','Tower'],c:['Patna','Bhopal','Lucknow','Jaipur','Kochi','Vijayawada','Ahmedabad','Pune','Kolkata','Chennai','Hyderabad','Bengaluru','Goa','Udaipur','Delhi','Mumbai'],a:['Ganga Station','Deccan Station','Konkan Station','Himalaya Station']},
+ galaxy:{n:'Galaxy',tag:'Tour of the Galaxy',cur:'✦',port:'spaceport',ic:'🚀',lv:['','Dome','Space Station','Colony','Star City'],c:['Moon Base','Mars Camp','Asteroid Mine','Comet Cove','Europa','Titan','Saturn Rings','Jupiter City','Neptune Deep','Pluto Outpost','Nebula Gardens','Star Forge','Orion Market','Andromeda Gate','Black Hole Bay','Galaxy Core'],a:['Rocket Dock Alpha','Rocket Dock Beta','Rocket Dock Gamma','Rocket Dock Delta']}};
+let T=THEMES.world;T.k='world';const M=n=>T.cur+n;
+const clean=n=>String(n||'').replace(/[<>&"']/g,'').trim().slice(0,16);
+function applyTheme(k,cu){k=THEMES[k]?k:'world';T=THEMES[k];T.k=k;LV=T.lv;let c=0,a=0;SP.forEach(s=>{if(s.t==='city')s.n=T.c[c++];else if(s.t==='air')s.n=T.a[a++];});const ct=SP.filter(s=>s.t==='city');(Array.isArray(cu)?cu:[]).map(clean).filter(n=>n).slice(0,3).forEach((n,j)=>{ct[15-j].n=n;});}
+const C=(n,g,p)=>({t:'city',n,g,p,rent:Math.round(p*.1),up:Math.round(p*.5/10)*10}),A=n=>({t:'air',n,p:200});
+const SP=[{t:'start',n:'START'},C('Cairo',0,60),{t:'cardB',n:'Piggy Bank'},C('Nairobi',0,70),A('Sunrise Airport'),C('Lima',1,100),C('Rio',1,110),{t:'customs',n:'Customs'},
+ C('Hyderabad',2,140),{t:'cardA',n:'Postcard'},C('Mumbai',2,150),A('Harbour Airport'),C('Istanbul',3,180),C('Rome',3,190),{t:'rest',n:'Holiday Beach'},
+ C('Sydney',4,220),{t:'tax',n:'City Tax',p:100},C('Singapore',4,230),A('Summit Airport'),C('Paris',5,260),C('London',5,270),{t:'goto',n:'Passport Check'},
+ C('Dubai',6,300),{t:'cardA',n:'Postcard'},C('New York',6,320),A('Starlight Airport'),C('Shanghai',7,360),C('Tokyo',7,400)];
+const N=SP.length,RM=[1,5,12,20,30];
+const CARDS_A=[['A postcard from Grandma with pocket money inside. Collect 100.',g=>gain(g,100)],['Your travel blog goes viral. Collect 150.',g=>gain(g,150)],['You win a photo contest. Collect 80.',g=>gain(g,80)],['Lost luggage! Pay 60 for new clothes.',g=>pay(g,60)],['Taxi took the long way round. Pay 40.',g=>pay(g,40)],
+ ['Free flight! Fly to START and collect your salary.',g=>moveTo(g,0)],[()=>'Take a trip to the nearest '+T.port+'.',g=>moveTo(g,nearest(g,'air'))],['Wrong train! Go back 3 spaces.',g=>moveBy(g,-3)],['Your passport is out of date. Go to Customs.',g=>toCustoms(g)],
+ ['It is your birthday! Every other player gives you 30.',g=>each(g,30,true)],['You treat everyone to ice cream. Pay every other player 25.',g=>each(g,25,false)],['Fast Pass! Keep this card. It gets you out of Customs once.',g=>{g.pass++;}]];
+const CARDS_B=[['You saved up all year. Collect 120 from your piggy bank.',g=>gain(g,120)],['Bank error in your favour. Collect 90.',g=>gain(g,90)],['You sold lemonade at the airport. Collect 50.',g=>gain(g,50)],['Refund on a cancelled tour. Collect 70.',g=>gain(g,70)],['Souvenir shopping spree. Pay 80.',g=>pay(g,80)],['Phone roaming bill. Pay 50.',g=>pay(g,50)],
+ ['Repairs! Pay 30 for every upgrade you own.',g=>pay(g,30*SP.reduce((a,s)=>a+(s.o===g.i?(s.lv||0):0),0))],['Travel insurance pays out. Collect 110.',g=>gain(g,110)],['Hop on a tour bus. Move forward 2 spaces.',g=>moveBy(g,2)],['You find a lucky coin. Collect 20.',g=>gain(g,20)],['School trip fee. Pay 45.',g=>pay(g,45)],['Fast Pass! Keep this card. It gets you out of Customs once.',g=>{g.pass++;}]];
+/* ---------- state ---------- */
+let G=null,cfg={n:2,p:[{name:'Player 1',cpu:0},{name:'Player 2',cpu:0},{name:'Computer 3',cpu:1},{name:'Computer 4',cpu:1}]},mute=localStorage.getItem('mm_mute')==='1',fast=false,busyId=0;
+try{const c=JSON.parse(localStorage.getItem('mm_cfg')||'null');if(c&&c.p&&c.p.length===4)cfg=c;}catch(e){}
+const wait=ms=>new Promise(r=>setTimeout(r,fast?0:ms));
+let AC=null;function beep(f,d,type,vol,f2,when){if(mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain(),t0=AC.currentTime+(when||0);o.type=type||'triangle';o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+d);g.gain.setValueAtTime(vol||.12,t0);g.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(g).connect(AC.destination);o.start(t0);o.stop(t0+d);}catch(e){}}
+function log(s){if(!G)return;G.log.push(s);if(G.log.length>40)G.log.shift();$('log').innerHTML=G.log.slice(-4).map(x=>'<div>'+x+'</div>').join('');}
+const owned=(i,t)=>SP.filter(s=>s.o===i&&(!t||s.t===t)),hasSet=(i,g)=>SP.filter(s=>s.t==='city'&&s.g===g).every(s=>s.o===i);
+function rentOf(s){if(s.t==='air')return 25*Math.pow(2,owned(s.o,'air').length-1);return s.lv?s.rent*RM[s.lv]:s.rent*(hasSet(s.o,s.g)?2:1);}
+const worth=p=>p.cash+SP.reduce((a,s)=>a+(s.o===p.i?s.p+(s.lv||0)*(s.up||0):0),0);
+function save(){if(!G||G.over)return;try{localStorage.setItem('mm_save',JSON.stringify({G,sp:SP.map(s=>[s.o===undefined?-1:s.o,s.lv||0])}));}catch(e){}}
+/* ---------- board ---------- */
+function cellPos(i){if(i<=7)return[8,8-i];if(i<=14)return[8-(i-7),1];if(i<=21)return[1,i-13];return[i-20,8];}
+function buildBoard(){const b=$('board');b.innerHTML='';SP.forEach((s,i)=>{const d=document.createElement('div'),[r,c]=cellPos(i);d.className='sp '+(s.t==='city'?'city':s.t==='air'?'air':s.t.startsWith('card')?'card':s.t==='tax'?'tax':'corner');d.style.gridRow=r;d.style.gridColumn=c;d.id='sp'+i;
+    const ic={start:'➜',customs:'⛔',rest:'☀',goto:'🛂',cardA:'✉',cardB:'🐷',tax:'％',air:T.ic}[s.t]||'';
+    d.innerHTML=(s.t==='city'?'<div class="band" style="background:'+GC[s.g]+'"></div><div class="pips"></div>':'<div class="ic" aria-hidden="true">'+ic+'</div>')+'<div class="nm">'+s.n+'</div>'+(s.p?'<div class="pr">'+(s.t==='tax'?'Pay ':'')+M(s.p)+'</div>':s.t==='start'?'<div class="pr">+'+M(SALARY)+'</div>':'')+'<div class="tok"></div>';b.appendChild(d);});
+  const m=document.createElement('div');m.id='mid';m.innerHTML='<h1>MONEY<br>MATTERS</h1><div class="tag">'+T.tag+'</div><div id="dice"><div class="die" id="d1">?</div><div class="die" id="d2">?</div></div><div id="cardv"></div>';b.appendChild(m);}
+function draw(){if(!G)return;SP.forEach((s,i)=>{const d=$('sp'+i);d.style.borderColor=s.o>=0?COLS[s.o]:'transparent';d.style.background=s.o>=0&&(s.t==='city'||s.t==='air')?'color-mix(in srgb,'+COLS[s.o]+' 22%,#f4efe1)':'';const pp=d.querySelector('.pips');if(pp)pp.textContent='★'.repeat(s.lv||0);
+    d.querySelector('.tok').innerHTML=G.pl.filter(p=>!p.out&&p.pos===i).map(p=>'<span class="tk" style="background:'+COLS[p.i]+'">'+(p.i+1)+'</span>').join('');d.classList.toggle('here',G.pl[G.turn]&&G.pl[G.turn].pos===i);});
+  $('players').innerHTML=G.pl.map(p=>'<div class="pl'+(p.i===G.turn?' cur':'')+(p.out?' out':'')+'"><span class="tk" style="background:'+COLS[p.i]+'">'+(p.i+1)+'</span><div style="min-width:0"><b>'+p.name+(p.cpu?' (CPU)':'')+'</b><span>'+(p.out?'Bankrupt':M(p.cash))+'</span><small>'+owned(p.i).length+' places · worth '+M(worth(p))+(p.pass?' · Fast Pass':'')+'</small></div></div>').join('');}
+/* ---------- prompts (work for people and computer players) ---------- */
+function ask(title,text,opts,p,pick){if(!G||G.over||(p&&G.pl[p.i]!==p))return new Promise(()=>{});$('aT').textContent=title;$('aX').textContent=text;const box=$('aB');box.innerHTML='';const my=++busyId;
+  return new Promise(res=>{const done=i=>{if(my!==busyId)return;busyId++;box.querySelectorAll('button').forEach(b=>b.disabled=true);res(i);};
+    opts.forEach((o,i)=>{const b=document.createElement('button');b.className='btn'+(o.c?' '+o.c:'');b.innerHTML=o.l+(o.s?'<small>'+o.s+'</small>':'');b.disabled=!!o.dis||(p&&p.cpu);b.onclick=()=>done(i);box.appendChild(b);});
+    if(p&&p.cpu)wait(pick===undefined?700:1000).then(()=>done(pick||0));else{const f=box.querySelector('button:not(:disabled)');if(f&&!anyOverlay())f.focus();}});}
+const tell=(title,text,p)=>ask(title,text,[{l:'OK'}],p,0);
+/* ---------- money ---------- */
+let pending=[];
+function gain(p,n){p.cash+=n;beep(660,.1,'triangle',.1,990);}
+function pay(p,n,to){if(n<=0)return;if(p.cash<n){const sold=[];const mine=()=>owned(p.i);
+    while(p.cash<n&&mine().some(s=>s.lv>0)){const s=mine().filter(s=>s.lv>0).sort((a,b)=>b.up-a.up)[0];s.lv--;p.cash+=s.up/2;sold.push('an upgrade in '+s.n);}
+    while(p.cash<n&&mine().length){const s=mine().sort((a,b)=>a.p-b.p)[0];s.o=-1;s.lv=0;p.cash+=s.p/2;sold.push(s.n);}
+    if(sold.length)pending.push(p.name+' sold '+sold.join(', ')+' to the bank to pay.');
+    if(p.cash<n){if(to)to.cash+=p.cash;p.cash=0;p.out=true;pending.push(p.name+' is bankrupt and out of the game!');beep(200,.5,'sawtooth',.12,70);return;}}
+  p.cash-=n;if(to)to.cash+=n;beep(300,.12,'square',.07,200);}
+function each(p,n,collect){for(const o of G.pl){if(o===p||o.out)continue;if(collect)pay(o,n,p);else pay(p,n,o);}}
+const nearest=(p,t)=>{for(let k=1;k<=N;k++)if(SP[(p.pos+k)%N].t===t)return(p.pos+k)%N;return p.pos;};
+let moveReq=null;function moveTo(p,i){moveReq={to:i,fwd:true};}function moveBy(p,k){moveReq={to:(p.pos+k+N)%N,fwd:k>0};}
+function toCustoms(p){p.pos=7;p.held=1;moveReq=null;G.again=false;}
+async function walk(p,to,fwd){while(p.pos!==to){p.pos=(p.pos+(fwd?1:N-1))%N;if(fwd&&p.pos===0){p.cash+=SALARY;log(p.name+' passed START and collected '+SALARY+'.');}draw();beep(520,.03,'square',.04);await wait(110);}}
+async function flush(p){for(const m of pending.splice(0)){log(m);await tell('Oh no!',m,p);}draw();}
+/* ---------- landing ---------- */
+async function land(p,depth){const s=SP[p.pos];draw();
+  if(s.t==='city'||s.t==='air'){
+    if(s.o===undefined||s.o<0){const can=p.cash>=s.p,want=p.cpu?(can&&p.cash-s.p>=100?0:1):undefined;
+      const r=await ask(s.n,(s.t==='city'?'For sale!\nPrice '+M(s.p)+' · Rent '+M(s.rent)+' (double with both places of its colour)\nEach upgrade costs '+M(s.up)+'.':'For sale: a '+T.port+'.\nPrice '+M(s.p)+' · Rent '+M(25)+', doubling for every '+T.port+' you own.')+'\n\n'+p.name+' has '+M(p.cash)+'.',[{l:'Buy for '+M(s.p),dis:!can,s:can?'':'Not enough money'},{l:'Do not buy',c:'alt'}],p,want===undefined?undefined:want);
+      if(r===0&&can){p.cash-=s.p;s.o=p.i;s.lv=0;log(p.name+' bought '+s.n+' for '+s.p+'.');beep(523,.1);beep(784,.15,'triangle',.12,0,.1);}}
+    else if(s.o!==p.i){const o=G.pl[s.o],r=rentOf(s);pay(p,r,o);log(p.name+' paid '+r+' rent to '+o.name+' for '+s.n+'.');draw();await tell('Rent due!',s.n+' belongs to '+o.name+'.\n'+p.name+' pays '+M(r)+' rent.',p);}
+    else await tell(s.n,'You own this place. Welcome home, '+p.name+'!',p);}
+  else if(s.t==='tax'){pay(p,s.p);log(p.name+' paid '+s.p+' city tax.');await tell('City Tax',p.name+' pays '+s.p+' in tax.',p);}
+  else if(s.t==='goto'){toCustoms(p);log(p.name+' was sent to Customs.');await tell('Passport Check','Something is wrong with the passport!\n'+p.name+' goes to Customs and misses the next turn.',p);}
+  else if(s.t==='cardA'||s.t==='cardB'){const deck=s.t==='cardA'?CARDS_A:CARDS_B,key=s.t==='cardA'?'da':'db';if(!G[key].length)G[key]=deck.map((_,i)=>i).sort(()=>Math.random()-.5);const c0=deck[G[key].pop()],c=[typeof c0[0]==='function'?c0[0]():c0[0],c0[1]];
+    $('cardv').textContent=c[0];moveReq=null;c[1](p);log(p.name+' drew: '+c[0]);draw();beep(880,.08);await tell(s.t==='cardA'?'Postcard':'Piggy Bank',c[0],p);
+    if(moveReq&&!p.out){const m=moveReq;moveReq=null;await walk(p,m.to,m.fwd);if(depth<3)await land(p,depth+1);}}
+  else if(s.t==='rest')await tell('Holiday Beach','A free day at the beach. Nothing to pay!',p);
+  else if(s.t==='customs')await tell('Customs','Just passing through. Nothing to pay!',p);
+  else if(s.t==='start')await tell('START','Right on START! '+p.name+' already collected the '+SALARY+' salary.',p);
+  await flush(p);}
+/* ---------- manage ---------- */
+function upgradable(p){return owned(p.i,'city').filter(s=>hasSet(p.i,s.g)&&s.lv<4&&p.cash>=s.up);}
+async function manage(p){for(;;){const mine=owned(p.i);if(!mine.length){await tell('Your places','You do not own anything yet. Land on a city or airport to buy it.',p);return;}
+    const opts=mine.map(s=>({l:s.n+(s.lv?' '+'★'.repeat(s.lv):''),s:s.t==='city'?'Rent now '+rentOf(s)+(hasSet(p.i,s.g)?(s.lv<4?' · upgrade '+s.up:' · fully upgraded'):' · need both '+['brown','teal','pink','orange','red','yellow','green','blue'][s.g]+' cities to upgrade'):'Rent now '+rentOf(s),c:'alt'}));opts.push({l:'Back'});
+    const r=await ask('Your places','Pick a place to upgrade or sell.\n'+p.name+' has '+p.cash+'.',opts,p);if(r===mine.length)return;const s=mine[r],canUp=s.t==='city'&&hasSet(p.i,s.g)&&s.lv<4&&p.cash>=s.up;
+    const a=await ask(s.n,s.t==='city'?(s.lv?'Level '+s.lv+': '+LV[s.lv]:'No upgrades yet')+'\nRent now '+rentOf(s)+(s.lv<4?'\nNext level ('+LV[s.lv+1]+') rent: '+s.rent*RM[s.lv+1]:''):'Rent now '+rentOf(s),
+      [{l:'Upgrade for '+(s.up||0),dis:!canUp,s:s.t!=='city'?'Airports cannot be upgraded':!hasSet(p.i,s.g)?'Own both cities of this colour first':s.lv>=4?'Fully upgraded':p.cash<s.up?'Not enough money':''},{l:s.lv?'Sell one upgrade for '+s.up/2:'Sell to the bank for '+s.p/2,c:'warn'},{l:'Back',c:'alt'}],p);
+    if(a===0&&canUp){p.cash-=s.up;s.lv++;log(p.name+' upgraded '+s.n+' to a '+LV[s.lv]+'.');beep(523,.08);beep(659,.08,'triangle',.12,0,.08);beep(784,.15,'triangle',.12,0,.16);}
+    else if(a===1){if(s.lv){s.lv--;p.cash+=s.up/2;log(p.name+' sold an upgrade in '+s.n+'.');}else{s.o=-1;p.cash+=s.p/2;log(p.name+' sold '+s.n+' to the bank.');}}draw();save();}}
+/* ---------- trading ---------- */
+const pairOf=s=>SP.find(x=>x.t==='city'&&x.g===s.g&&x!==s);
+const tradable=s=>s.t==='air'||!SP.some(x=>x.t==='city'&&x.g===s.g&&x.lv>0);
+const names=a=>a.map(i=>SP[i].n).join(', ');
+function dealText(p,q,o){const g=[],w=[];if(o.give.length)g.push(names(o.give));if(o.mg)g.push(M(o.mg));if(o.want.length)w.push(names(o.want));if(o.mw)w.push(M(o.mw));return p.name+' gives: '+(g.join(' + ')||'nothing')+'\n'+q.name+' gives: '+(w.join(' + ')||'nothing');}
+function cpuLikes(q,p,o){if(q.cash+o.mg<o.mw)return false;let gets=o.mg,loses=o.mw;
+  for(const i of o.give){const s=SP[i];gets+=s.p*(s.t==='city'?(pairOf(s).o===q.i?1.7:1):1+.2*owned(q.i,'air').length);}
+  for(const i of o.want){const s=SP[i];loses+=s.p*(s.t==='city'?(pairOf(s).o===p.i?1.8:pairOf(s).o===q.i?1.7:1):1+.2*owned(q.i,'air').length);}
+  return gets>=loses*1.1;}
+function tradeUI(p,q){return new Promise(res=>{const st={give:new Set(),want:new Set(),mg:0,mw:0};$('tT').textContent=p.name+' trades with '+q.name;$('tGh').textContent=p.name+' gives';$('tWh').textContent=q.name+' gives';
+  const sum=()=>{const o={give:[...st.give],want:[...st.want],mg:st.mg,mw:st.mw};$('tS').textContent=dealText(p,q,o).replace('\n','  ·  ');$('tOk').disabled=!(o.give.length||o.want.length)&&!(o.mg||o.mw);};
+  const col=(el,who,set,key)=>{el.innerHTML='';const mine=owned(who.i);if(!mine.length){const d=document.createElement('p');d.textContent='No places yet.';el.appendChild(d);}
+    mine.forEach(s=>{const i=SP.indexOf(s),b=document.createElement('button'),ok=tradable(s);b.disabled=!ok;const paint=()=>{b.className='btn'+(set.has(i)?'':' alt');b.innerHTML=(set.has(i)?'✓ ':'')+s.n+'<small>'+(ok?'Price '+M(s.p):'Sell the upgrades of this colour first')+'</small>';};b.onclick=()=>{if(set.has(i))set.delete(i);else set.add(i);paint();sum();};paint();el.appendChild(b);});
+    const r=document.createElement('div'),v=document.createElement('b'),mk=(t,d)=>{const b=document.createElement('button');b.className='btn alt';b.textContent=t;b.onclick=()=>{st[key]=Math.max(0,Math.min(Math.floor(who.cash/50)*50,st[key]+d));v.textContent='Money: '+M(st[key]);sum();};return b;};
+    r.className='mrow';v.textContent='Money: '+M(0);r.appendChild(mk('− 50',-50));r.appendChild(v);r.appendChild(mk('+ 50',50));el.appendChild(r);};
+  col($('tG'),p,st.give,'mg');col($('tW'),q,st.want,'mw');sum();show('trade');const done=o=>{show('game');res(o);};
+  $('tOk').onclick=()=>done({give:[...st.give],want:[...st.want],mg:st.mg,mw:st.mw});$('tNo').onclick=()=>done(null);
+  const f=$('trade').querySelector('button:not(:disabled)');if(f)f.focus();});}
+async function offer(p,q,o){if(!G)return false;const txt=dealText(p,q,o);let yes;
+  if(q.cpu)yes=cpuLikes(q,p,o);else yes=(await ask('Trade offer for '+q.name,txt+'\n\n'+q.name+', do you accept?',[{l:'No thanks',c:'alt'},{l:'Accept the trade'}],q))===1;
+  if(!G)return false;yes=yes&&o.give.every(i=>SP[i].o===p.i&&tradable(SP[i]))&&o.want.every(i=>SP[i].o===q.i&&tradable(SP[i]))&&p.cash+o.mw>=o.mg&&q.cash+o.mg>=o.mw;
+  if(yes){o.give.forEach(i=>SP[i].o=q.i);o.want.forEach(i=>SP[i].o=p.i);p.cash+=o.mw-o.mg;q.cash+=o.mg-o.mw;log(p.name+' and '+q.name+' made a trade.');beep(523,.1);beep(784,.2,'triangle',.12,0,.1);}else log(q.name+' said no to a trade with '+p.name+'.');
+  draw();save();await tell(yes?'Trade done!':'No deal',yes?txt:q.name+' said no to the trade.',p);return yes;}
+async function trade(p){const others=alive().filter(o=>o!==p);let q=others[0];
+  if(others.length>1){const r=await ask('Trade','Who does '+p.name+' want to trade with?',others.map(o=>({l:o.name,s:owned(o.i).length+' places · '+M(o.cash),c:'alt'})).concat([{l:'Back'}]),p);if(r===others.length)return;q=others[r];}
+  const o=await tradeUI(p,q);if(o&&G)await offer(p,q,o);}
+async function cpuTrade(p){if(G.round-(p.tr===undefined?-99:p.tr)<8||Math.random()<.5)return;
+  for(const s of owned(p.i,'city')){const x=pairOf(s);if(x.o>=0&&x.o!==p.i&&tradable(x)&&!G.pl[x.o].out){const big=Math.round(x.p*2/10)*10,cash=p.cash-big>=200?big:Math.round(x.p*1.5/10)*10;if(p.cash-cash<200)continue;p.tr=G.round;await offer(p,G.pl[x.o],{give:[],want:[SP.indexOf(x)],mg:cash,mw:0});return;}}}
+/* ---------- turns ---------- */
+const alive=()=>G.pl.filter(p=>!p.out);
+async function turn(){const p=G.pl[G.turn];draw();
+  if(p.held){if(p.pass){p.pass--;p.held=0;log(p.name+' used a Fast Pass to leave Customs.');await tell('Fast Pass!',p.name+' uses a Fast Pass and leaves Customs straight away.',p);}else{p.held=0;log(p.name+' is held at Customs and misses this turn.');await tell('Held at Customs',p.name+' misses this turn.',p);return;}}
+  let rolls=0;G.again=true;
+  while(G&&G.again&&!p.out&&!G.over){G.again=false;
+    if(p.cpu){if(!rolls)await cpuTrade(p);let u;while((u=upgradable(p).filter(s=>p.cash-s.up>=300).sort((a,b)=>b.p-a.p)[0])){p.cash-=u.up;u.lv++;log(p.name+' upgraded '+u.n+' to a '+LV[u.lv]+'.');draw();await wait(400);}}
+    for(;;){const r=await ask(p.name+"'s turn"+(rolls?' (doubles: roll again)':''),'Money: '+M(p.cash)+' · Worth: '+M(worth(p))+'\nOn '+SP[p.pos].n+'.',[{l:'Roll the dice'},{l:'My places',s:'Upgrade or sell',c:'alt'},{l:'Trade',s:'Swap places and money with another player',c:'alt'},{l:'Menu',c:'alt'}],p,0);
+      if(r===0)break;if(r===1)await manage(p);else if(r===2)await trade(p);else{await menu();if(!G||G.over||G.pl[G.turn]!==p)return;}}
+    const a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6);for(let k=0;k<(fast?0:7);k++){$('d1').textContent=1+Math.floor(Math.random()*6);$('d2').textContent=1+Math.floor(Math.random()*6);beep(300+k*40,.04,'square',.05);await wait(70);}
+    $('d1').textContent=a;$('d2').textContent=b;rolls++;log(p.name+' rolled '+a+' and '+b+'.');await walk(p,(p.pos+a+b)%N,true);await land(p,0);
+    if(a===b&&!p.out&&!p.held&&rolls<3)G.again=true;save();if(alive().length<2)return;}}
+async function loop(my){while(G&&!G.over&&my===G.id){await turn();if(!G||G.over||my!==G.id)return;if(alive().length<2){finish(false);return;}do{G.turn=(G.turn+1)%G.pl.length;}while(G.pl[G.turn].out);G.round++;save();}}
+function newGame(){SP.forEach(s=>{s.o=-1;s.lv=0;});applyTheme(cfg.theme,cfg.custom);G={id:Date.now(),theme:T.k,custom:(cfg.custom||[]).slice(),pl:cfg.p.slice(0,cfg.n).map((c,i)=>({i,name:(c.name||'').trim()||(c.cpu?'Computer ':'Player ')+(i+1),cpu:c.cpu,cash:START_CASH,pos:0,held:0,pass:0,out:false})),turn:0,round:0,da:[],db:[],log:[],over:false,again:false};localStorage.setItem('mm_cfg',JSON.stringify(cfg));begin();}
+function begin(){show('game');buildBoard();draw();$('cardv').textContent='Buy places, collect rent and become the richest traveller!';log(G.round||G.log.length?'Welcome back! The tour carries on.':'The tour begins. Everyone starts with '+M(START_CASH)+'.');loop(G.id);}
+function finish(early){if(!G)return;G.over=true;busyId++;localStorage.removeItem('mm_save');const r=G.pl.slice().sort((a,b)=>(a.out-b.out)||worth(b)-worth(a));$('eT').textContent=r[0].name+' WINS!';
+  $('eTab').innerHTML='<tr><th>Place</th><th>Player</th><th>Money</th><th>Places</th><th>Total worth</th></tr>'+r.map((p,i)=>'<tr class="'+(i?'':'win')+'"><td>'+(i+1)+'</td><td>'+p.name+'</td><td>'+(p.out?'Bankrupt':M(p.cash))+'</td><td>'+owned(p.i).length+'</td><td>'+M(p.out?0:worth(p))+'</td></tr>').join('');
+  $('eS').textContent=early?'Scores settled: money plus the value of every city, airport and upgrade.':'Everyone else went bankrupt!';show('end');$('eNew').focus();beep(523,.15);beep(659,.15,'triangle',.12,0,.15);beep(784,.15,'triangle',.12,0,.3);beep(1047,.4,'triangle',.12,0,.45);}
+/* ---------- screens ---------- */
+const anyOverlay=()=>['title','menu','end','trade'].some(i=>!$(i).classList.contains('hid'))||helpOpen();
+const helpOpen=()=>{const h=$('gvHelpBox');return!!h&&h.style.display==='flex';};
+function show(id){for(const i of['title','menu','end','trade'])$(i).classList.toggle('hid',i!==id);$('game').classList.toggle('hid',!G||id==='title');}
+let menuRes=null;function menu(){show('menu');$('mSnd').textContent='Sound: '+(mute?'off':'on');$('mRes').focus();return new Promise(r=>menuRes=r);}
+function closeMenu(){show('game');const r=menuRes;menuRes=null;if(r)r();}
+$('mRes').onclick=closeMenu;$('mSnd').onclick=()=>{mute=!mute;localStorage.setItem('mm_mute',mute?1:0);$('mSnd').textContent='Sound: '+(mute?'off':'on');};
+$('mHelp').onclick=()=>{const h=$('gvHelp');if(h)h.click();setTimeout(()=>{const b=document.querySelector('#gvHelpBox button');if(b)b.focus();},50);};
+$('mEnd').onclick=()=>{finish(true);const r=menuRes;menuRes=null;if(r)r();};$('mQuit').onclick=()=>{save();const r=menuRes;menuRes=null;const g=G;G=null;busyId++;if(g)g.over=true;if(r)r();title();};
+function title(){show('title');$('game').classList.add('hid');const c=$('cnt');c.innerHTML='';[2,3,4].forEach(n=>{const b=document.createElement('button');b.className='btn'+(cfg.n===n?'':' alt');b.textContent=n+' players';b.onclick=()=>{cfg.n=n;title();c.children[n-2].focus();};c.appendChild(b);});
+  const bd=$('brd');bd.innerHTML='';Object.keys(THEMES).forEach((k,j)=>{const b=document.createElement('button');b.className='btn'+((THEMES[cfg.theme]?cfg.theme:'world')===k?'':' alt');b.textContent=THEMES[k].n;b.onclick=()=>{cfg.theme=k;title();bd.children[j].focus();};bd.appendChild(b);});
+  const cu=$('cus');cu.innerHTML='';cfg.custom=Array.isArray(cfg.custom)?cfg.custom:['','',''];for(let j=0;j<3;j++){const inp=document.createElement('input');inp.maxLength=16;inp.value=clean(cfg.custom[j]);inp.placeholder='Your place '+(j+1);inp.setAttribute('aria-label','Your own place '+(j+1));inp.oninput=()=>{cfg.custom[j]=clean(inp.value);};cu.appendChild(inp);}
+  const rows=$('rows');rows.innerHTML='';for(let i=0;i<cfg.n;i++){const p=cfg.p[i],r=document.createElement('div');r.className='pr1';r.innerHTML='<span class="tk" style="background:'+COLS[i]+'">'+(i+1)+'</span>';
+    const inp=document.createElement('input');inp.maxLength=12;inp.value=p.name;inp.setAttribute('aria-label','Name of player '+(i+1));inp.oninput=()=>{p.name=inp.value.replace(/[<>&"]/g,'');};
+    const b=document.createElement('button');b.className='btn alt';b.textContent=p.cpu?'Computer':'Person';b.onclick=()=>{p.cpu=p.cpu?0:1;if(/^(Player|Computer) \d$/.test(p.name)){p.name=(p.cpu?'Computer ':'Player ')+(i+1);inp.value=p.name;}b.textContent=p.cpu?'Computer':'Person';};r.appendChild(inp);r.appendChild(b);rows.appendChild(r);}
+  $('bCont').classList.toggle('hid',!localStorage.getItem('mm_save'));}
+$('bStart').onclick=newGame;$('eNew').onclick=()=>{G=null;title();$('bStart').focus();};
+$('bCont').onclick=()=>{try{const s=JSON.parse(localStorage.getItem('mm_save'));G=s.G;G.id=Date.now();G.over=false;applyTheme(G.theme,G.custom);s.sp.forEach((v,i)=>{SP[i].o=v[0];SP[i].lv=v[1];});begin();}catch(e){localStorage.removeItem('mm_save');title();}};
+/* ---------- TV remote / keyboard: move focus with the arrow keys ---------- */
+function scope(){if(helpOpen())return $('gvHelpBox');for(const i of['trade','menu','end','title'])if(!$(i).classList.contains('hid'))return $(i);return $('game');}
+function focusables(){const s=scope(),list=[...s.querySelectorAll('button,input,a[href]')];if(s===$('game')||s===$('title'))for(const id of['gvExit','gvHelp']){const e=$(id);if(e)list.push(e);}return list.filter(e=>!e.disabled&&e.getClientRects().length>0);}
+addEventListener('keydown',e=>{const k=e.key,dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[k];
+  if(!dir){if(k==='Escape'&&helpOpen()){document.querySelector('#gvHelpBox button').click();}return;}
+  const a=document.activeElement;if(a&&a.tagName==='INPUT'&&dir[0]!==0&&a.value&&!(dir[0]<0?a.selectionEnd===0:a.selectionStart===a.value.length))return;document.body.classList.add('kbd');
+  const list=focusables();if(!list.length)return;e.preventDefault();if(!a||!list.includes(a)){list[0].focus();return;}
+  const r=a.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let best=null,bs=1e9;
+  for(const el of list){if(el===a)continue;const q=el.getBoundingClientRect(),dx=q.left+q.width/2-cx,dy=q.top+q.height/2-cy,along=dx*dir[0]+dy*dir[1],across=Math.abs(dx*dir[1])+Math.abs(dy*dir[0]);if(along<4)continue;
+    const lined=dir[0]?(q.top<r.bottom-2&&q.bottom>r.top+2):(q.left<r.right-2&&q.right>r.left+2),gap=dir[0]?(dir[0]>0?q.left-r.right:r.left-q.right):(dir[1]>0?q.top-r.bottom:r.top-q.bottom);
+    const sc=lined&&gap>-4?gap+across*.2:5000+along+across*2.2;if(sc<bs){bs=sc;best=el;}}
+  if(best){best.focus();best.scrollIntoView({block:'nearest',inline:'nearest'});}});
+addEventListener('pointerdown',()=>document.body.classList.remove('kbd'));
+window.__mm={get G(){return G;},SP,cfg,newGame,finish,offer,cpuLikes,THEMES,set fast(v){fast=v;},worth,title};
+title();setTimeout(()=>{if(!helpOpen())$('bStart').focus();},60);
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('../../sw.js').catch(()=>{});
+</script>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<script src="../../lib/exit.js"></script><script src="../../lib/help.js"></script>
+</body>
+</html>
